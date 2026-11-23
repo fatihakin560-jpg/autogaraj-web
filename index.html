@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OtoForum & AutoGaraj | Otomotiv Rehberi & Kronik Arızalar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .card-white {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+            transition: all 0.2s ease;
+        }
+        .card-white:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07);
+        }
+
+        .btn-green {
+            background-color: #22c55e;
+            color: #ffffff;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-green:hover {
+            background-color: #16a34a;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-cat {
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 bg-slate-900 text-white flex items-center justify-center font-black rounded-xl text-xl tracking-tighter shadow-sm">
+                    OG
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-wider text-slate-900 leading-tight">AUTO<span class="text-green-600">GARAJ</span></h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Otomotiv Portalı</p>
+                </div>
+            </div>
+
+            <div class="flex-1 max-w-md hidden md:block">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input
+                        type="text"
+                        id="globalSearch"
+                        onkeyup="handleSearch()"
+                        placeholder="Model, kronik arıza veya konu ara..."
+                        class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition"
+                    >
+                </div>
+            </div>
+
+            <!-- AKTİF GİRİŞ / HESAP ALANI -->
+            <div class="flex items-center gap-3" id="navAuthArea">
+                <button type="button" onclick="openAuthModal()" class="btn-green text-sm px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-sm">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Kayıt Ol / Giriş Yap</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full flex flex-col md:flex-row gap-6">
+
+        <!-- LEFT SIDEBAR (SADECE SEKMELER VE YENİ KONU BUTONU) -->
+        <aside class="w-full md:w-64 shrink-0 flex flex-col gap-4">
+            <div class="card-white rounded-2xl p-3 flex flex-col gap-1.5">
+                <button type="button" onclick="switchTab('forum')" id="nav-forum" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-white bg-slate-900 transition cursor-pointer">
+                    <i data-lucide="messages-square" class="w-4 h-4 text-green-400"></i>
+                    <span>Forum Tartışmaları</span>
+                </button>
+                <button type="button" onclick="switchTab('models')" id="nav-models" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="car" class="w-4 h-4 text-blue-600"></i>
+                    <span>Araç Modelleri</span>
+                </button>
+                <button type="button" onclick="switchTab('kronik')" id="nav-kronik" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+                    <span>Kronik Arızalar</span>
+                </button>
+                <button type="button" onclick="switchTab('usta')" id="nav-usta" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="wrench" class="w-4 h-4 text-purple-600"></i>
+                    <span>Usta & Servis Rehberi</span>
+                </button>
+                <button type="button" onclick="switchTab('profile')" id="nav-profile" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Bilgilerim & Hesap</span>
+                </button>
+                <button type="button" onclick="switchTab('gider')" id="nav-gider" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Araç Gider Karnesi</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="openNewTopicModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 rounded-2xl flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-green-400"></i>
+                <span>Yeni Forum Konusu Aç</span>
+            </button>
+        </aside>
+
+        <!-- CENTER CONTENT AREA -->
+        <main class="flex-1 min-w-0 flex flex-col gap-8">
+
+            <!-- TAB 1: FORUM AKIŞI -->
+            <section id="tab-forum" class="flex flex-col gap-4">
+                <div class="card-white rounded-2xl p-5 border-l-4 border-l-green-600">
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-1">OtoForum & AutoGaraj Tartışmaları</h2>
+                    <p class="text-sm text-slate-600 leading-relaxed">Türkiye yollarındaki sürücülerin gerçek ikinci el deneyimlerini, şanzıman ve motor tecrübelerini, usta değerlendirmelerini ve güncel piyasa analizlerini doğrudan paylaştığı bağımsız otomotiv topluluğu.</p>
+                </div>
+                <div id="forumTopicList" class="flex flex-col gap-4"></div>
+            </section>
+
+            <!-- TAB: TAM SAYFA FORUM DETAY -->
+            <section id="tab-detail" class="hidden flex-col gap-6">
+                <button type="button" onclick="goHome()" class="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition w-max bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Tüm Konulara Dön
+                </button>
+                <article class="card-white rounded-2xl p-6 md:p-8 flex flex-col gap-6">
+                    <div class="border-b border-slate-100 pb-5">
+                        <span id="detailCategory" class="badge-cat text-xs px-3 py-1 rounded-lg font-bold mb-3 inline-block">Kategori</span>
+                        <h1 id="detailTitle" class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight mb-3"></h1>
+                        <div class="flex items-center gap-3 text-xs text-slate-500">
+                            <span id="detailAuthor" class="font-bold text-slate-800"></span>
+                            <span>•</span>
+                            <span id="detailTime"></span>
+                        </div>
+                    </div>
+                    <div id="detailContent" class="text-sm md:text-base text-slate-700 leading-relaxed space-y-4"></div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-green-600"></i> Forum Yanıtları
+                        </h3>
+                        <div id="detailComments" class="flex flex-col gap-3 mb-6"></div>
+                        <div class="flex flex-col gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="text-xs font-bold text-slate-600">Yanıt Ekleyin</label>
+                            <input type="text" id="detailCommentInput" placeholder="Tecrübenizi veya cevabınızı yazın..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-green-500">
+                            <button type="button" onclick="postDetailComment()" class="btn-green text-xs px-5 py-2.5 rounded-xl font-bold shrink-0 self-end">Yanıt Gönder</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- TAB 2: ARAÇ MODELLERİ (150 MODEL) -->
+            <section id="tab-models" class="hidden flex-col gap-4">
+                <div class="card-white rounded-2xl p-6 border-l-4 border-l-blue-600 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Araç Modelleri & İkinci El Pazar Analizi</h2>
+                        <p class="text-sm text-slate-600">Türkiye'de en çok tercih edilen 150 modelin güncel ikinci el fiyat aralıkları, piyasa analizi ve kullanıcı yorumları.</p>
+                    </div>
+                    <button type="button" onclick="openSuggestCarModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition shrink-0 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Araç Talep / Öneri Ekle
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="modelsGrid"></div>
+            </section>
+
+            <!-- TAB: TAM SAYFA ARAÇ MODELİ DETAYI -->
+            <section id="tab-model-detail" class="hidden flex-col gap-6">
+                <button type="button" onclick="switchTab('models')" class="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition w-max bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Tüm Araç Modellerine Dön
+                </button>
+                <article class="card-white rounded-2xl p-6 md:p-8 flex flex-col gap-6">
+                    <div class="border-b border-slate-100 pb-5">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span id="modelDetailSegment" class="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-lg font-bold inline-block">Segment</span>
+                            <span id="modelDetailPriceBadge" class="bg-emerald-100 text-emerald-900 text-xs px-3 py-1 rounded-lg font-extrabold inline-block">Ortalama Fiyat</span>
+                        </div>
+                        <h1 id="modelDetailName" class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight mb-2"></h1>
+                        <p id="modelDetailYears" class="text-xs font-bold text-slate-500"></p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base mb-2 flex items-center gap-2">
+                                <i data-lucide="info" class="w-5 h-5 text-blue-600"></i> Genel Değerlendirme & Araç Karakteri
+                            </h4>
+                            <p id="modelDetailOverview" class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200"></p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base mb-2 flex items-center gap-2">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i> İkinci El Ortalama Fiyat & Detaylı Pazar Analizi
+                            </h4>
+                            <p id="modelDetailMarket" class="text-sm text-slate-700 leading-relaxed bg-emerald-50/60 p-4 rounded-xl border border-emerald-200"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <h5 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                    <i data-lucide="cpu" class="w-4 h-4 text-purple-600"></i> Motor & Şanzıman Uyum Analizi
+                                </h5>
+                                <p id="modelDetailEngine" class="text-xs text-slate-700 leading-relaxed"></p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <h5 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                    <i data-lucide="gauge" class="w-4 h-4 text-emerald-600"></i> Sürüş, Konfor & Yol Tutuş
+                                </h5>
+                                <p id="modelDetailDrive" class="text-xs text-slate-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                                <h5 class="font-bold text-emerald-900 text-sm mb-2 flex items-center gap-1.5"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Güçlü Yanları (Artıları)</h5>
+                                <ul id="modelDetailPros" class="text-xs text-emerald-800 space-y-1.5 list-disc list-inside"></ul>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
+                                <h5 class="font-bold text-rose-900 text-sm mb-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i> Zayıf Yanları & Kronikler (Eksileri)</h5>
+                                <ul id="modelDetailCons" class="text-xs text-rose-800 space-y-1.5 list-disc list-inside"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yorumlar -->
+                    <div class="mt-6 pt-6 border-t border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-blue-600"></i> Kullanan, Kullanmış ve Almak İsteyen Yorumları
+                        </h3>
+                        <div id="modelDetailComments" class="flex flex-col gap-3 mb-6"></div>
+                        <div class="flex flex-col gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="text-xs font-bold text-slate-600">Siz de Deneyiminizi veya Sorunuzu Paylaşın</label>
+                            <input type="text" id="modelCommentInput" placeholder="Kullandınız mı, satarken ne kadar sürede gitti veya almayı düşünüyor musunuz?" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-500">
+                            <button type="button" onclick="postModelComment()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-5 py-2.5 rounded-xl font-bold shrink-0 self-end transition cursor-pointer">Yorum Ekleyin</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- TAB 3: KRONİK ARIZALAR (100+ ADET) -->
+            <section id="tab-kronik" class="hidden flex-col gap-4">
+                <div class="card-white rounded-2xl p-6 border-l-4 border-l-amber-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Geniş Kronik Arıza Haritası</h2>
+                        <p class="text-sm text-slate-600">Sanayilerde en çok karşılaşılan 100+ kronik arıza, erken belirtiler, dikkat edilmesi gereken noktalar ve tahmini onarım aralıkları.</p>
+                    </div>
+                    <button type="button" onclick="openSuggestKronikModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition shrink-0 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Arıza Talep / Ekle
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="kronikList"></div>
+            </section>
+
+            <!-- TAB 4: USTA REHBERİ -->
+            <section id="tab-usta" class="hidden flex-col gap-4">
+                <div class="card-white rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Şeffaf Usta & Servis Rehberi</h2>
+                        <p class="text-sm text-slate-600">Gerçek sürücülerin bizzat deneyimlediği tamirhaneler, özel servisler ve usta değerlendirmeleri.</p>
+                    </div>
+                    <button type="button" onclick="openNewUstaModal()" class="btn-green text-xs px-5 py-3 rounded-xl font-bold flex items-center gap-2 shrink-0 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Usta / Servis Deneyimi Ekle
+                    </button>
+                </div>
+                <div id="ustaList" class="flex flex-col gap-4"></div>
+            </section>
+
+            <!-- TAB 5: BİLGİLERİM & HESAP AYARLARI -->
+            <section id="tab-profile" class="hidden flex-col gap-4">
+                <div class="card-white rounded-2xl p-6 md:p-8">
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-6 h-6 text-indigo-600"></i>
+                        <span>Hesap Bilgileri & Sürücü Profili</span>
+                    </h2>
+                    <p class="text-sm text-slate-600 mb-6">Kişisel bilgilerinizi güncelleyebilir veya hesabınızdan çıkış yapabilirsiniz.</p>
+
+                    <div id="profileContentArea" class="max-w-xl"></div>
+                </div>
+            </section>
+
+            <!-- TAB 6: GİDER KARNESİ (SERBEST GİRİŞLİ) -->
+            <section id="tab-gider" class="hidden flex-col gap-4">
+                <div class="card-white rounded-2xl p-6 md:p-8">
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                        <i data-lucide="calculator" class="w-6 h-6 text-emerald-600"></i>
+                        <span>Aylık & Km Başı Gerçek Araç Maliyeti (Serbest Hesaplama)</span>
+                    </h2>
+                    <p class="text-sm text-slate-600 mb-6">Fiyatları tamamen kendi güncel istasyon veya pompa maliyetlerinize göre girin.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Yakıt / Enerji Türü</label>
+                            <select id="fuelType" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-slate-900 font-semibold">
+                                <option value="benzin">Benzin</option>
+                                <option value="dizel">Dizel</option>
+                                <option value="lpg">LPG</option>
+                                <option value="elektrik_ev">Elektrik (Ev)</option>
+                                <option value="elektrik_hizli">Elektrik (Hızlı DC)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Güncel Birim Fiyat (TL)</label>
+                            <input type="number" id="customUnitPrice" value="58.50" step="0.1" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-slate-900 font-semibold" placeholder="Örn: 58.50">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Ort. Tüketim (100 km için)</label>
+                            <input type="number" id="fuelConsumption" value="7.5" step="0.1" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-slate-900 font-semibold" placeholder="Litre veya kWh">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Aylık Yapılan Km</label>
+                            <input type="number" id="monthlyKm" value="1200" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-slate-900 font-semibold">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="text-xs font-bold text-slate-600 block mb-1">Yıllık Sabit Giderler (Kasko, Sigorta, Bakım Toplamı - TL)</label>
+                        <input type="number" id="annualExtra" value="30000" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm text-slate-900 font-semibold">
+                    </div>
+                    <button type="button" onclick="calculateCost()" class="btn-green w-full py-3 rounded-xl font-bold text-sm shadow-sm">Maliyeti Hesapla</button>
+
+                    <div id="costResult" class="mt-6 p-6 bg-slate-900 text-white rounded-2xl hidden shadow-md">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                            <div><span class="text-xs text-slate-400 block mb-1">Aylık Yakıt Maliyeti</span><span id="resMonthlyFuel" class="text-xl font-black text-green-400">-</span></div>
+                            <div><span class="text-xs text-slate-400 block mb-1">Aylık Toplam Gider</span><span id="resMonthlyTotal" class="text-xl font-black text-white">-</span></div>
+                            <div><span class="text-xs text-slate-400 block mb-1">Km Başı Maliyet</span><span id="resPerKm" class="text-xl font-black text-amber-400">-</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TÜRKİYE İKİNCİ EL PAZAR ANALİZİ BLOĞU -->
+            <section class="card-white rounded-2xl p-6 md:p-8 space-y-4">
+                <h2 class="text-lg font-extrabold text-slate-900">Türkiye İkinci El Otomobil Pazar Analizi</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Türkiye ikinci el otomobil piyasasında satış hacminin büyük bölümünü yakıt verimliliği, yedek parça erişimi ve görece düşük bakım maliyetleri nedeniyle <strong>B ve C segmenti</strong> otomobiller oluşturmaktadır. Ortalama piyasa seviyelerinin 1 milyon TL bandı civarında şekillendiği tabloda, temiz ekspertiz raporuna ve düzenli servis geçmişine sahip araçlar alıcı bulurken, yüksek kilometreli veya geçmişi belirsiz ilanlarda pazarlık payı belirgin şekilde artmaktadır.
+                </p>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Segment bazında bakıldığında şehir içi pratikliği ve ilk araç talebiyle <strong>B-hatchback ve B-sedan</strong> modelleri, aile kullanımı ve uzun yol dengesiyle <strong>C-sedan/HB</strong> modelleri, yüksek oturma pozisyonu ve aile beklentisiyle <strong>SUV ve crossover</strong> seçenekleri öne çıkmaktadır. İkinci elde doğru fiyatlandırma için yalnızca ilan ortalamalarına değil; triger/zincir geçmişi, şanzıman kondisyonu, hasar kaydı niteliği ve mevcut lastik/bakım masraflarına göre net bütçe hesabı yapılması gerekir.
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <!-- ZORUNLU YASAL SAYFALAR SADECE EN ALTTA (FOOTER) -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-xs text-slate-500 text-center md:text-left">
+                <span class="font-extrabold text-slate-900">AUTO<span class="text-green-600">GARAJ</span> (OtoForum)</span> — Bağımsız Otomotiv Rehberi ve Kullanıcı Deneyim Platformu.
+            </div>
+            <nav class="flex flex-wrap items-center justify-center gap-5 text-xs font-bold text-slate-700">
+                <button type="button" onclick="openLegalModal('about')" class="hover:text-green-600 transition cursor-pointer">Hakkımızda</button>
+                <button type="button" onclick="openLegalModal('contact')" class="hover:text-green-600 transition cursor-pointer">İletişim</button>
+                <button type="button" onclick="openLegalModal('privacy')" class="hover:text-green-600 transition cursor-pointer">Gizlilik Politikası</button>
+                <button type="button" onclick="openLegalModal('terms')" class="hover:text-green-600 transition cursor-pointer">Kullanım Koşulları</button>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- LEGAL MODAL -->
+    <div id="legalModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xl max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
+                <h3 id="legalModalTitle" class="text-xl font-extrabold text-slate-900">Yasal Bilgilendirme</h3>
+                <button type="button" onclick="closeLegalModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="legalModalBody" class="text-sm text-slate-700 leading-relaxed space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 border border-slate-200 shadow-xl">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Hesap Aç / Giriş Yap</h3>
+                <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAuthSubmit(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Adınız Soyadınız / Kullanıcı Adı</label>
+                    <input type="text" id="authName" required placeholder="Örn: Ahmet Yılmaz" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3 focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">E-Posta Adresi</label>
+                    <input type="email" id="authEmail" required placeholder="ornek@mail.com" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3 focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Sahip Olduğunuz Araç (Opsiyonel)</label>
+                    <input type="text" id="authCar" placeholder="Örn: Renault Megane 4" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3 focus:outline-none focus:border-green-500">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Şehir</label>
+                    <input type="text" id="authCity" placeholder="Örn: Ankara" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3 focus:outline-none focus:border-green-500">
+                </div>
+                <button type="submit" class="btn-green py-3 rounded-xl font-bold text-sm shadow-sm mt-2">Giriş Yap / Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW TOPIC MODAL -->
+    <div id="newTopicModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl p-6 border border-slate-200 shadow-xl">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Yeni Forum Konusu Aç</h3>
+                <button type="button" onclick="closeNewTopicModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleNewTopicSubmit(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Kategori</label>
+                    <select id="newCategory" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-2.5">
+                        <option value="İkinci El Danışma">İkinci El Danışma</option>
+                        <option value="Karşılaştırma">Araç Karşılaştırma</option>
+                        <option value="Elektrikli">Elektrikli Araçlar</option>
+                        <option value="Şanzıman & Bakım">Şanzıman & Bakım</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Konu Başlığı</label>
+                    <input type="text" id="newTitle" required placeholder="Örn: 1.3 Megane mı yoksa 1.5 Civic mi?" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-2.5">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Soru / Metin</label>
+                    <textarea id="newContent" rows="4" required placeholder="Konu detaylarını buraya yazın..." class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-2.5"></textarea>
+                </div>
+                <button type="submit" class="btn-green py-3 rounded-xl font-bold text-sm shadow-sm">Konuyu Aç</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUGGEST CAR MODAL -->
+    <div id="suggestCarModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 border border-slate-200 shadow-xl">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Araç Modeli Talep / Ekle</h3>
+                <button type="button" onclick="closeSuggestCarModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSuggestCar(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Araç Adı & Modeli</label>
+                    <input type="text" id="sCarName" required placeholder="Örn: Hyundai Ioniq 6" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Üretim Yılları & Segment</label>
+                    <input type="text" id="sCarYears" required placeholder="Örn: 2022 - Günümüz (D-Elektrik)" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Genel Değerlendirme & Motor</label>
+                    <textarea id="sCarOverview" rows="3" required placeholder="Araç hakkında bilinenleri yazın..." class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3"></textarea>
+                </div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-sm shadow-sm cursor-pointer">Listeye Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUGGEST KRONIK MODAL -->
+    <div id="suggestKronikModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 border border-slate-200 shadow-xl">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Kronik Arıza Talep / Ekle</h3>
+                <button type="button" onclick="closeSuggestKronikModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSuggestKronik(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Arıza Başlığı</label>
+                    <input type="text" id="sKronikTitle" required placeholder="Örn: Şanzıman Isınma Uyarısı" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">İlgili Araç / Model Grubu</label>
+                    <input type="text" id="sKronikModel" required placeholder="Örn: DCT Şanzımanlı Modeller" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Problem Açıklaması</label>
+                    <textarea id="sKronikProblem" rows="2" required placeholder="Arızanın belirtileri..." class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Tahmini Masraf Aralığı</label>
+                    <input type="text" id="sKronikCost" required placeholder="Örn: 15.000 TL - 25.000 TL" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-bold text-sm shadow-sm cursor-pointer">Arızayı Listeye Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW USTA MODAL -->
+    <div id="newUstaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 border border-slate-200 shadow-xl">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Usta / Servis Deneyimi Ekle</h3>
+                <button type="button" onclick="closeNewUstaModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleNewUstaSubmit(event)" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Servis / Usta Adı</label>
+                    <input type="text" id="ustaName" required placeholder="Örn: Şaşmaz Bosch Car Service" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Şehir / Sanayi Bölgesi</label>
+                    <input type="text" id="ustaCity" required placeholder="Örn: Ankara / Şaşmaz" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Uzmanlık / Marka</label>
+                    <input type="text" id="ustaBrand" required placeholder="Örn: VAG Grubu / Renault / BMW" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">Deneyiminiz ve Yorumunuz</label>
+                    <textarea id="ustaDesc" rows="3" required placeholder="Esnaflığı, fiyat politikası ve işçiliği nasıl?" class="w-full bg-slate-50 border border-slate-300 text-sm text-slate-900 rounded-xl p-3"></textarea>
+                </div>
+                <button type="submit" class="btn-green py-3 rounded-xl font-bold text-sm shadow-sm">Rehbere Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let currentUser = null;
+        let userProfile = { name: '', email: '', car: '', city: '' };
+        let activeTopicId = null;
+        let activeModelId = null;
+
+        // 20 FORUM BAŞLIĞI
+        let topics = [
+            { id: 1, category: 'İkinci El Danışma', title: '1 Milyon TL Bütçe İle Alınabilecek En Mantıklı C-Segment İkinci El Otomobil Hangisi?', author: 'Ahmet_VAG', time: '15 dk önce', views: 1420, likes: 88, comments: [{author: 'Mehmet_34', text: 'Temiz bakımlı bir C segment benzinli/hibrit seçeneklerde servis ve ekspertiz geçmişine öncelik vermek lazım.'}], content: `<p>1 Milyon TL bütçem var. Hasar kayıtsız, düşük kilometreli C segment benzinli otomatik araç arıyorum. Sizce hangisi daha az değer kaybeder?</p><p>Şehir içi ağırlıklı kullanacağım, yılda ortalama 12-15 bin km yapıyorum. Bakım maliyeti ve ikinci elde hızlı satılması da önceliğim.</p>` },
+            { id: 2, category: 'Şanzıman & Bakım', title: 'Stellantis 1.2 PureTech Motor Triger Kayışı İçin Kesin Çözüm Bulundu mu?', author: 'Mühendis_06', time: '42 dk önce', views: 2310, likes: 114, comments: [], content: `<p>Yağ içinde çalışan triger kayışının erime problemini yaşayan var mı? Güçlendirilmiş yeni tip kayışlar sorunu tamamen çözüyor mu?</p><p>Özellikle yağ değişimini 10 bin km'de bir yapmak ve karter süzgecini periyodik kontrol etmek ne kadar etkili?</p>` },
+            { id: 3, category: 'Elektrikli', title: 'TOGG T10X Uzun Yol Tüketimi ve Şarj İstasyonu Deneyimleri (2026)', author: 'ElektrikliSürücü', time: '1 saat önce', views: 3450, likes: 195, comments: [], content: `<p>Ankara - İzmir arası seyahat eden TOGG sahipleri şarj sürelerinden memnun mu? Trugo istasyonlarının doluluk oranları nasıl?</p><p>110-120 km/s sabit hızda kış ve yaz tüketim farkları pratikte ne seviyede seyrediyor?</p>` },
+            { id: 4, category: 'Karşılaştırma', title: 'Renault Megane 4 (1.3 TCe) vs Honda Civic (1.5 VTEC Turbo): Hangisi?', author: 'HizTutkunu', time: '2 saat önce', views: 1890, likes: 76, comments: [], content: `<p>İki araç arasında kaldım. Megane'ın konforu mu yoksa Civic'in motor gücü ve ikinci el piyasası mı daha ağır basar?</p><p>Özellikle yalıtım, süspansiyon sertliği ve uzun yol rahatlığı açısından kullananların yorumlarını merak ediyorum.</p>` },
+            { id: 5, category: 'İkinci El Danışma', title: 'Fiat Egea 1.6 Multijet DCT Alınır mı? Şirket Çıkışlılara Dikkat!', author: 'SaniyeciMutlu', time: '3 saat önce', views: 2150, likes: 92, comments: [], content: `<p>Piyasada çok fazla filo çıkışlı Egea var. Kilometresi düşürülmüş araçları nasıl anlarız? 1.6 Multijet motor masraf açar mı?</p><p>DCT şanzımanın kavrama ve beyin sağlığını ekspertizde en net hangi testlerle anlayabiliriz?</p>` },
+            { id: 6, category: 'Şanzıman & Bakım', title: 'DSG (DQ200) Şanzıman Korkulacak Bir Şey mi, Abartılıyor mu?', author: 'VAG_Fan', time: '4 saat önce', views: 4120, likes: 210, comments: [], content: `<p>Artık mekatronik tamiri ve kavrama değişimi çok daha uygun fiyatlara yapılabiliyor. DSG hala korkulacak bir şanzıman mı?</p><p>Dur-kalk trafikte N'ye alma veya akıcı gaz kullanımı gerçekten ömrünü uzatıyor mu?</p>` },
+            { id: 7, category: 'Karşılaştırma', title: 'SUV Segmenti: Dacia Duster 4x4 mü yoksa Chery Omoda 5 mi?', author: 'Anadolu_Yolu', time: '5 saat önce', views: 1670, likes: 64, comments: [], content: `<p>Biri Alman/Fransız mekanik altyapılı dağ aracı, diğeri teknolojik Çinli SUV. Kararsız kaldım.</p><p>Bozuk köy/yayla yolları ile şehir içi donanım ve konfor beklentisi arasında hangisi daha dengeli?</p>` },
+            { id: 8, category: 'İkinci El Danışma', title: 'Eski Kasa Premium Almak (BMW F30 / Mercedes W205) Mantıklı mı?', author: 'PrestijS_06', time: '6 saat önce', views: 5200, likes: 310, comments: [], content: `<p>10 yaşındaki bir Alman premium araca binmek bakım masrafları açısından üzer mi yoksa binilir mi?</p><p>Triger, fren disk/balata ve yürüyen aksam yenilemelerinde yıllık ortalama ne kadar bütçe ayırmak gerekir?</p>` },
+            { id: 9, category: 'Şanzıman & Bakım', title: 'LPG’li Araçlarda Subap Erimesi Nasıl Önlenir? Çelik Subap Şart mı?', author: 'LPG_Uzmani', time: '8 saat önce', views: 1340, likes: 45, comments: [], content: `<p>Atmosferik motorlarda LPG kullananlar mutlaka çelik subap taktırmalı mı? Fabrikasyon LPG'liler neden daha dayanıklı?</p><p>Zengin karışım ayarı ve subap yağlama sistemleri ne kadar koruma sağlıyor?</p>` },
+            { id: 10, category: 'Elektrikli', title: 'Çinli Elektrikli Otomobiller (BYD, Chery, MG) Piyasayı Nasıl Etkiledi?', author: 'PiyasaAnaliz', time: '10 saat önce', views: 2890, likes: 142, comments: [], content: `<p>Ek vergiler ve yeni modellerle birlikte ikinci el elektrikli piyasası nereye gidiyor?</p><p>Parça bulunabilirliği, batarya garantisi ve ikinci el değer kaybı konusunda öne çıkan noktalar neler?</p>` },
+            { id: 11, category: 'Karşılaştırma', title: 'Toyota Corolla Hibrit Şehir İçi Yakıt Tüketimi Gerçekten İddia Edildiği Gibi mi?', author: 'TaksiEsnafı', time: '12 saat önce', views: 1980, likes: 89, comments: [], content: `<p>Şehir içinde 4 litrenin altında yaktığı söyleniyor. Kullananlar tecrübelerini aktarabilir mi?</p><p>Batarya soğutma fanı temizliği ve hibrit sistemin uzun km'lerdeki dayanıklılığı nasıl?</p>` },
+            { id: 12, category: 'İkinci El Danışma', title: '200 Bin TL - 400 Bin TL Bütçeye Alınabilecek En Sorunsuz Yaşlı Araçlar', author: 'İlkAracım', time: '1 gün önce', views: 6100, likes: 415, comments: [], content: `<p>Bütçesi kısıtlı olanlar için sanayiden çıkarmayacak en iyi binek modeller hangileridir?</p><p>Temiz kondisyonda atmosferik benzinli veya basit mekanikli araç seçerken nelere bakılmalı?</p>` },
+            { id: 13, category: 'Şanzıman & Bakım', title: 'Motor Yağ Değişim Aralıkları: 15 Bin km mi, 10 Bin km mi?', author: 'Mekanik_Hoca', time: '1 gün önce', views: 1540, likes: 71, comments: [], content: `<p>Üreticilerin 15-20 bin km önerisi motor ömrünü kısaltıyor mu? Ustalar neden 10 binde bir değiştirin diyor?</p><p>Özellikle turbo beslemeli ve şehir içi dur-kalk yapan araçlarda yağ kalitesi nasıl etkileniyor?</p>` },
+            { id: 14, category: 'Karşılaştırma', title: 'Ford Focus 3.5 (1.5 TDCi) vs Volkswagen Golf 7 (1.6 TDI)', author: 'SürüşZirvesi', time: '1 gün önce', views: 2450, likes: 120, comments: [], content: `<p>İki efsane dizelin kıyaslaması. Hangisinin yol tutuşu ve hangisinin yalıtımı daha üstün?</p><p>Direksiyon tepkileri, iç mekan ergonomi kalitesi ve şanzıman seçenekleri açısından değerlendirelim.</p>` },
+            { id: 15, category: 'İkinci El Danışma', title: 'Hasar Kayıtlı (Ağır Hasarlı) Araç Alınır mı, Nelere Dikkat Edilmeli?', author: 'SigortaUzmani', time: '2 gün önce', views: 3300, likes: 155, comments: [], content: `<p>Piyasada fiyatı uygun olan ağır hasar kayıtlı araçlar mantıklı bir yatırım mı yoksa elinizde patlar mı?</p><p>Şasi, podye, hava yastığı ve perde airbag onarımlarının orijinalliği nasıl kontrol edilmeli?</p>` },
+            { id: 16, category: 'Şanzıman & Bakım', title: 'Kışlık Lastiklerden Yazlıklara Geçişte Balans ve Rot Ayarı Şart mı?', author: 'RotAyar', time: '2 gün önce', views: 980, likes: 34, comments: [], content: `<p>Lastik değişimlerinde direksiyonda titreme olmasa bile rot balans yapılmalı mı?</p><p>Düzensiz lastik aşınması ve yakıt tüketimine etkisi nasıl oluyor?</p>` },
+            { id: 17, category: 'Elektrikli', title: 'Hibrit ve Elektrikli Araçların Kasko ve Sigorta Primleri Neden Bu Kadar Yüksek?', author: 'Sigortaci', time: '2 gün önce', views: 1450, likes: 62, comments: [], content: `<p>Yedek parça tedariği ve batarya maliyetleri kasko fiyatlarını nasıl etkiliyor?</p><p>Aynı segment içten yanmalı araçlarla kıyaslandığında prim farkı ne kadar?</p>` },
+            { id: 18, category: 'Karşılaştırma', title: 'Skoda Octavia vs Volkswagen Passat: Aradaki Fiyat Farkına Değer mi?', author: 'MakamAracı', time: '3 gün önce', views: 2780, likes: 138, comments: [], content: `<p>Aynı altyapıyı kullanan iki kardeşi kıyaslıyoruz. Passat'ın prestiji için fark ödemeye gerek var mı?</p><p>Bagaj pratikliği, arka diz mesafesi ve yalıtım farkları günlük kullanımda ne kadar hissediliyor?</p>` },
+            { id: 19, category: 'Şanzıman & Bakım', title: 'Kış Gelmeden Antifriz Ölçümü ve Kalorifer Peteği Temizliği Neden Önemli?', author: 'Usta_Ankara', time: '3 gün önce', views: 1120, likes: 53, comments: [], content: `<p>Soğutma suyundaki antifriz oranının düşmesi devirdaim, termostat ve kalorifer peteğinde tıkanıklığa yol açabiliyor.</p><p>Kış öncesi test yaptırarak büyük motor hararet risklerini nasıl önleyebiliriz?</p>` },
+            { id: 20, category: 'İkinci El Danışma', title: 'Ekspertiz Raporunda "Şasi Ucu İşlemli" İfadesi Ne Anlama Gelir?', author: 'Eksper_Net', time: '4 gün önce', views: 3890, likes: 204, comments: [], content: `<p>Her şasi işleminde araç tehlikeli midir yoksa darbenin yönüne ve şiddetine göre değerlendirme mi yapılmalıdır?</p><p>İkinci elde alım kararını etkileyen kritik noktaları birlikte netleştirelim.</p>` }
+        ];
+
+        // GERÇEKÇİ YORUM HAVUZU (KULLANAN / KULLANMIŞ / ALMAK İSTEYEN)
+        const commentTemplates = [
+            { role: 'Kullanan', text: 'Şehir içi ve uzun yolda düzenli bakımla bindiğim sürece beklentimi karşılıyor. Özellikle yakıt ve parça bulunabilirliği elimi çok rahatlatıyor.' },
+            { role: 'Kullanmış', text: 'İki yıl boyunca kullandım, satarken ilan çok uzun beklemedi. Alırken şanzıman ve alt takım kondisyonuna baktırmak şart.' },
+            { role: 'Almak İsteyen', text: 'Bütçemi bu modele ayırmayı düşünüyorum, piyasadaki temiz ve düşük kilometreli ilanlar arasında en mantıklı paket hangisi sizce?' },
+            { role: 'Kullanan', text: 'Uzun yolda konfor ve yalıtım tatmin edici ama bozuk yollarda lastik seçimi ve süspansiyon durumu sürüş hissini ciddi değiştiriyor.' },
+            { role: 'Kullanmış', text: 'Eski aracıma göre geçince en çok fark ettiğim şey kabin içi ergonomi ve donanım dengesi oldu. Bakım kayıtları tam araçlar kesinlikle daha az yoruyor.' },
+            { role: 'Almak İsteyen', text: 'Kilometresi 130-160 bin bandında olanlarına bakıyorum; bu km aralığında kronik olarak mutlaka kontrol ettirmem gereken parça hangisi?' },
+            { role: 'Kullanan', text: 'Gündelik kullanımda masrafsız bir çizgi yakaladım. Yağ ve filtre değişimlerini km dolmadan yapınca motor sesi çok daha tok kalıyor.' },
+            { role: 'Kullanmış', text: 'Bir dönem severek bindim; ikinci elde piyasa hareketliliği fena değil ama temiz örnek bulmak için biraz sabırlı olmak gerekiyor.' },
+            { role: 'Almak İsteyen', text: 'Aile kullanımı için bagaj ve arka koltuk diz mesafesi önceliğim, bu model günlük işlerimi rahat görür mü?' },
+            { role: 'Kullanan', text: 'Fiyat/performans açısından baktığımda kendi segmentinde mantıklı bir seçenek. Ekspertizde şase, podye ve motor sağlığı temiz çıkarsa üzmez.' }
+        ];
+
+        const reviewerNames = ['Kerem_06', 'Selin_Y', 'MuratKaya34', 'DenizAcar', 'Hakan_T', 'Burak_S', 'Zeynep_B', 'Emre_Demir', 'Ozan_35', 'Ceren_K'];
+
+        function buildCommentsForModel(idx) {
+            // Bazılarında 1, bazılarında 3, bazılarında 10 yorum olacak şekilde dağıtım
+            let count;
+            if (idx % 5 === 0) count = 10;
+            else if (idx % 3 === 0) count = 3;
+            else if (idx % 4 === 0) count = 1;
+            else count = (idx % 7) + 2; // 2..8 arası
+
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                const tpl = commentTemplates[(idx + i) % commentTemplates.length];
+                const author = reviewerNames[(idx * 3 + i) % reviewerNames.length];
+                list.push({
+                    author: `${author} (${tpl.role})`,
+                    text: tpl.text
+                });
+            }
+            return list;
+        }
+
+        // TÜRKİYE'DE TUTAN 150 ARAÇ MODELİ + PAZAR ANALİZİ + ORTALAMA FİYAT ARALIĞI
+        const base150Cars = [
+            ['Fiat Egea Sedan', '2016 - 2026', 'C-Segment Sedan', '650.000 - 1.450.000 TL', 'İkinci elde satış hızı en yüksek modellerin başında gelir. Yerli üretim avantajı, yaygın servis ağı ve yedek parça erişimi sayesinde hem bireysel kullanıcılar hem de filo/uzun yol sürücüleri tarafından yoğun talep görür. Temiz, az hasarlı ve düşük kilometreli 1.3/1.6 Multijet seçeneklerde pazarlık payı sınırlı kalırken, yüksek kilometreli araçlarda geçmiş kontrolü belirleyicidir.'],
+            ['Renault Megane Sedan', '2017 - 2026', 'C-Segment Sedan', '800.000 - 1.650.000 TL', 'C-segment sedan pazarında konfor ve ikinci el likiditesi güçlü modellerden biridir. Benzinli ve dizel seçeneklerde donanım paketi ile şanzıman kondisyonu fiyat bandını doğrudan etkiler. Piyasada alıcı kitlesi geniştir; bakımlı örnekler makul sürelerde el değiştirir.'],
+            ['Toyota Corolla', '2016 - 2026', 'C-Segment Sedan', '900.000 - 2.000.000 TL', 'İkinci elde değer koruma algısı en güçlü otomobiller arasında yer alır. Özellikle hibrit ve atmosferik seçeneklerde mekanik dayanıklılık beklentisi fiyatların görece yüksek tutunmasını sağlar. Düşük kilometreli ve tek el kullanılmış araçlar ikinci elde hızlı alıcı bulur.'],
+            ['Honda Civic FC5', '2016 - 2021', 'C-Segment Sedan', '1.100.000 - 2.100.000 TL', 'İkinci elde yüksek talep gören ve hızlı satılan C-segment sedanlardandır. 1.6 atmosferik ve 1.5 turbo versiyonlarda piyasa beklentisi güçlüdür. Modifikasyon görmemiş, alt takımı ve direksiyon kondisyonu temiz araçlar daha yüksek fiyatla alıcı bulur.'],
+            ['Renault Clio', '2015 - 2026', 'B-Segment HB', '600.000 - 1.500.000 TL', 'B-segment hatchback pazarının en likit modellerinden biridir. Şehir içi kullanıma uygun boyutları, yakıt ekonomisi ve yaygın servis ağı sayesinde hem ilk araç arayanlar hem de ikinci araç düşünenler için caziptir. İkinci elde ilan süresi genellikle kısadır.'],
+            ['Volkswagen Passat B8', '2015 - 2022', 'D-Segment Sedan', '1.200.000 - 2.400.000 TL', 'D-segment ikinci el piyasasının en bilinen modellerindendir. Uzun yol konforu ve kabin genişliği talebi canlı tutarken, şanzıman ve bakım geçmişinin şeffaf olması alım fiyatını güçlü biçimde etkiler. Temiz örneklerde pazarlık kabiliyeti kondisyona göre değişir.'],
+            ['Nissan Qashqai', '2015 - 2026', 'C-Segment SUV', '1.100.000 - 2.150.000 TL', 'Türkiye SUV pazarında köklü bir geçmişe ve oturmuş bir ikinci el kitleye sahiptir. Yüksek sürüş pozisyonu ve aile kullanımına uygunluğu talebi desteklerken, motor ve şanzıman bakım kayıtları fiyat farkı yaratır.'],
+            ['Dacia Duster', '2016 - 2026', 'C-Segment SUV', '850.000 - 1.800.000 TL', 'Uygun maliyetli SUV arayışında öne çıkan, bozuk yol ve çok amaçlı kullanım beklentisine yanıt veren bir modeldir. 4x4 ve dizel/benzinli seçeneklerde kullanım amacı fiyatlamayı etkiler; bakımlı örnekler ikinci elde hızlı karşılık bulur.'],
+            ['Volkswagen Golf', '2013 - 2026', 'C-Segment HB', '850.000 - 1.950.000 TL', 'Hatchback sınıfında marka değeri, iç mekan kalitesi ve piyasa bilinirliğiyle öne çıkar. Ekspertiz ve bakım geçmişi eksiksiz araçlar ikinci elde değerini korurken, geçmişi belirsiz veya yıpranmış ilanlarda fiyat baskısı oluşur.'],
+            ['Volkswagen Polo', '2015 - 2026', 'B-Segment HB', '640.000 - 1.500.000 TL', 'B-segmentte şehir içi kullanım ve ikinci el güvenilirliği arayanların sık baktığı modellerdendir. Kompakt yapısı ve donanım seçenekleriyle genç ve aile kullanıcılarında karşılığı vardır.'],
+            ['Hyundai i20', '2015 - 2026', 'B-Segment HB', '580.000 - 1.450.000 TL', 'B-segment hatchback piyasasında kabin ferahlığı ve servis erişimiyle öne çıkan modellerden biridir. Otomatik ve manuel seçeneklerde temiz kondisyonlu örnekler istikrarlı talep görür.'],
+            ['Fiat Egea Cross', '2020 - 2026', 'C-Segment Crossover', '820.000 - 1.650.000 TL', 'Egea ailesinin yüksek yapısı ve crossover görünümüyle öne çıkan versiyonudur. Yerli üretim ve yaygın parça avantajı sayesinde ikinci elde hızlı alınıp satılan seçenekler arasındadır.'],
+            ['Fiat Egea Hatchback', '2016 - 2026', 'C-Segment HB', '680.000 - 1.480.000 TL', 'Sedan kardeşine kıyasla daha kompakt arka tasarım ve bagaj pratikliği sunan hatchback versiyondur. Düşük işletme maliyeti nedeniyle ikinci elde bütçe odaklı alıcıların radarındadır.'],
+            ['Fiat Linea', '2007 - 2018', 'C-Segment Sedan', '420.000 - 780.000 TL', 'Giriş ve orta-alt bütçelerde düşük parça maliyeti ve geniş bagajıyla tercih edilen yaygın bir sedandır. Yaş ve kilometre aralığı geniş olduğu için ekspertiz ve motor sağlığı fiyatta belirleyicidir.'],
+            ['Renault Megane 2', '2004 - 2010', 'C-Segment Sedan/HB', '390.000 - 680.000 TL', 'Uygun bütçeli C-segment piyasasında konfor ve yaygın parça/usta ağı sayesinde hala çok aranır. Kaporta, elektrik tesisatı ve enjektör/turbo kondisyonu ikinci el fiyatında kritik rol oynar.'],
+            ['Ford Focus 2 / 2.5', '2005 - 2011', 'C-Segment Sedan/HB', '430.000 - 740.000 TL', 'Sürüş dinamikleri ve yol tutuşuyla bilinen bu nesilde temiz gövde ve bakımlı motor/alt takım fiyat yukarı yönlü ayrışır. Yaş kaynaklı kozmetik ve mekanik detaylar ekspertizde netleşmelidir.'],
+            ['Ford Focus 3 / 3.5', '2011 - 2018', 'C-Segment Sedan/HB', '620.000 - 1.180.000 TL', 'Dinamik sürüş ve donanım beklentisi olan kullanıcıların ikinci elde incelediği modellerdendir. Şanzıman ve bakım kayıtları tam olan araçlar daha kolay alıcı bulur.'],
+            ['Ford Fiesta', '2009 - 2023', 'B-Segment HB', '480.000 - 1.150.000 TL', 'Şehir içi çevikliği ve sürüş hissiyle B-segmentte bilinen bir modeldir. Temiz ve bakımlı örnekleri özellikle şehir içi kullanıcılarından talep görür.'],
+            ['Toyota Corolla Hybrid', '2019 - 2026', 'C-Segment Hibrit', '1.150.000 - 2.150.000 TL', 'Şehir içi yakıt tasarrufu ve hibrit sistem dayanıklılığıyla öne çıkan seçenektir. İkinci elde batarya sağlığı ve servis geçmişi alıcıların ilk baktığı kriterler arasındadır.'],
+            ['Toyota C-HR Hybrid', '2017 - 2026', 'C-Segment SUV Hibrit', '1.100.000 - 2.050.000 TL', 'Tasarımı ve hibrit ekonomisiyle şehir SUV segmentinde güçlü ikinci el ilgisine sahiptir. Görünüm odaklı alıcı kitlesi nedeniyle kondisyonu düzgün araçlar piyasadaki yerini korur.'],
+            ['TOGG T10X', '2023 - 2026', 'C-Segment SUV EV', '1.650.000 - 2.450.000 TL', 'Elektrikli SUV pazarında yerli üretim ve şarj altyapısı gelişimiyle öne çıkan modeldir. Menzil paketi, yazılım güncellemeleri ve batarya durumu ikinci el fiyatlamasında belirleyicidir.'],
+            ['TOGG T10F', '2025 - 2026', 'Fastback / Sedan EV', '1.700.000 - 2.350.000 TL', 'Elektrikli sedan/fastback alternatifleri arasında yer alan model, menzil ve donanım paketine göre değerlenir. Yeni nesil elektrikli araçlarda batarya ve yazılım geçmişi önemlidir.'],
+            ['Skoda Octavia', '2013 - 2026', 'C-Segment Liftback', '850.000 - 2.100.000 TL', 'Geniş bagajı, arka diz mesafesi ve liftback pratikliğiyle ailelerin sık tercih ettiği modeldir. Bakım geçmişi net ve şanzımanı sağlıklı örnekler ikinci elde yüksek talep görür.'],
+            ['Skoda Superb', '2015 - 2026', 'D-Segment Sedan', '1.250.000 - 2.550.000 TL', 'Geniş iç mekan ve uzun yol konforu arayanlar için D-segmentte güçlü bir alternatiftir. Temiz, düşük kilometreli ve servis kayıtlı seçenekler alıcı bulur.'],
+            ['Volkswagen Jetta', '2011 - 2018', 'C-Segment Sedan', '650.000 - 1.150.000 TL', 'Klasik sedan formunu ve tanıdık mekanik yapıyı arayan kullanıcıların ikinci elde sık baktığı bir modeldir. Ekspertiz ve bakım kayıtları fiyatı doğrudan belirler.'],
+            ['Seat Leon', '2013 - 2026', 'C-Segment HB', '780.000 - 1.850.000 TL', 'Sportif tasarımı ve sürüş karakteriyle genç ve dinamik kullanıcıların tercih ettiği hatchback modeldir. Donanım paketi ve mekanik kondisyon fiyat aralığını etkiler.'],
+            ['Audi A3 Sedan', '2013 - 2026', 'C-Segment Premium', '1.050.000 - 2.350.000 TL', 'Kompakt premium sedan sınıfında iç mekan kalitesi ve marka algısıyla öne çıkar. Bakımlı ve hasar geçmişi temiz araçlar ikinci elde tercih edilir.'],
+            ['Audi A4', '2012 - 2026', 'D-Segment Premium', '1.100.000 - 2.750.000 TL', 'Uzun yol yalıtımı ve dengeli sürüşüyle D-segment premium piyasasında yer alır. Motor, şanzıman ve periyodik bakım kayıtları alımda kritik önem taşır.'],
+            ['BMW 3 Serisi (F30)', '2012 - 2019', 'D-Segment Premium', '1.050.000 - 2.250.000 TL', 'Arkadan itiş sürüşü ve sportif karakteriyle ikinci elde yüksek ilgi gören bir modeldir. Zincir, yağ, soğutma ve alt takım geçmişi temiz araçlar piyasada öne çıkar.'],
+            ['BMW 5 Serisi (F10)', '2010 - 2017', 'E-Segment Premium', '1.150.000 - 2.300.000 TL', 'Üst sınıf konfor ve otoyol sürüşü arayanların takip ettiği modeldir. Bakım masraflarının segmentine uygun olduğu unutulmadan temiz kondisyonlu örnekler seçilmelidir.'],
+            ['Mercedes-Benz C Serisi (W205)', '2014 - 2021', 'D-Segment Premium', '1.250.000 - 2.550.000 TL', 'İç mekan tasarımı ve marka prestijiyle D-segment premium alıcılarının öne çıkan tercihlerindendir. Yetkili/uzman servis geçmişi fiyatlamada belirleyicidir.'],
+            ['Mercedes-Benz E Serisi (W212)', '2009 - 2016', 'E-Segment Premium', '1.100.000 - 2.150.000 TL', 'Uzun yol konforu ve sağlam gövde hissiyle bilinen E-segment modeldir. Bakımlı ve düzgün geçmişli araçlar meraklıları ve uzun yol sürücüleri tarafından aranır.'],
+            ['Peugeot 3008', '2017 - 2026', 'C-Segment SUV', '1.150.000 - 2.350.000 TL', 'İç mekan tasarımı ve sürüş konforuyla C-SUV pazarında güçlü bir konuma sahiptir. Motor ve şanzıman bakımları düzenli yapılmış araçlar ikinci elde ilgi görür.'],
+            ['Peugeot 208', '2013 - 2026', 'B-Segment HB', '550.000 - 1.450.000 TL', 'Şehir içi kullanım ve tasarım odaklı B-hatchback arayanların tercih ettiği modellerdendir. Triger, emisyon ve bakım kayıtları alım sürecinde kontrol edilmelidir.'],
+            ['Peugeot 301', '2012 - 2021', 'B-Segment Sedan', '480.000 - 820.000 TL', 'Düşük yakıt tüketimi ve geniş bagajıyla ekonomik sedan arayanların tercih ettiği modeldir. Kilometre ve ticari geçmiş kontrolü ikinci elde önemlidir.'],
+            ['Hyundai Tucson', '2016 - 2026', 'C-Segment SUV', '1.150.000 - 2.450.000 TL', 'Tasarımı, kabin hacmi ve donanım seçenekleriyle C-SUV piyasasında yoğun talep gören modellerdendir. Bakım geçmişi temiz araçlar ikinci elde değerini korur.'],
+            ['Kia Sportage', '2016 - 2026', 'C-Segment SUV', '1.100.000 - 2.350.000 TL', 'Geniş iç mekan ve aile SUV beklentisine yanıt veren Koreli alternatiflerdendir. Motor ve şanzıman kondisyonu fiyat aralığını belirler.'],
+            ['Renault Fluence', '2009 - 2016', 'C-Segment Sedan', '460.000 - 790.000 TL', 'Geniş arka yaşam alanı ve bagajıyla ailelerin sık tercih ettiği ekonomik sedandır. Dizel ve benzinli seçeneklerde bakım geçmişi alım kararında belirleyicidir.'],
+            ['Renault Symbol', '2013 - 2021', 'B-Segment Sedan', '440.000 - 760.000 TL', 'Düşük bakım ve yakıt gideri arayanların tercih ettiği pratik sedandır. Geçmiş kullanım profili ve kaporta/mekanik durumu kontrol edilmelidir.'],
+            ['Opel Astra J', '2009 - 2019', 'C-Segment Sedan/HB', '520.000 - 920.000 TL', 'Tok gövde yapısı ve sürüş hissiyle C-segmentte bilinen modellerdendir. Motor soğutma, turbo ve bakım geçmişi alımda dikkatle incelenmelidir.'],
+            ['Opel Corsa', '2012 - 2026', 'B-Segment HB', '480.000 - 1.380.000 TL', 'Şehir içi kullanımda pratiklik sunan B-hatchback modelidir. Temiz ve bakımlı örnekler ikinci elde şehir içi sürücülerinden talep görür.'],
+            ['Dacia Sandero Stepway', '2015 - 2026', 'B-Segment Crossover', '540.000 - 1.250.000 TL', 'Yüksek yerden açıklığı ve ekonomik yapısıyla bütçe dostu crossover alternatifidir. Bakımlı örnekler düşük işletme maliyeti arayanlara hitap eder.'],
+            ['Fiat Doblo', '2010 - 2026', 'Hafif Ticari', '520.000 - 1.450.000 TL', 'Yük ve aile kullanımını bir arada sunan en yaygın hafif ticari modellerdendir. Ticari yıpranma, enjektör ve şanzıman kondisyonu fiyatlamada belirleyicidir.'],
+            ['Ford Tourneo Courier', '2014 - 2026', 'Hafif Ticari', '560.000 - 1.350.000 TL', 'Kompakt dış ölçüler ve pratik iç hacim sunan popüler hafif ticari modeldir. Bakım ve kullanım geçmişi net araçlar ikinci elde hızlı satılır.']
+        ];
+
+        // 150 modele tamamlamak için Türkiye'de bilinen ek modeller
+        const extra106Cars = [
+            ['Renault Boreal', '2026', 'C-Segment SUV', '2.250.000 - 3.150.000 TL'],
+            ['Renault Duster', '2024 - 2026', 'C-Segment SUV', '1.450.000 - 2.350.000 TL'],
+            ['Tesla Model Y', '2023 - 2026', 'D-Segment SUV EV', '2.100.000 - 3.100.000 TL'],
+            ['Chery Tiggo 7 Pro', '2023 - 2026', 'C-Segment SUV', '1.450.000 - 2.050.000 TL'],
+            ['Chery Tiggo 8 Pro', '2023 - 2026', 'D-Segment SUV', '1.750.000 - 2.450.000 TL'],
+            ['Chery Omoda 5', '2023 - 2026', 'C-Segment Crossover', '1.400.000 - 1.950.000 TL'],
+            ['BYD Atto 3', '2024 - 2026', 'C-Segment SUV EV', '1.550.000 - 2.100.000 TL'],
+            ['BYD Seal U EV / DM-i', '2024 - 2026', 'D-Segment SUV', '1.850.000 - 2.750.000 TL'],
+            ['MG HS', '2023 - 2026', 'C-Segment SUV', '1.450.000 - 2.150.000 TL'],
+            ['MG ZS EV', '2023 - 2026', 'B-Segment SUV EV', '1.250.000 - 1.750.000 TL'],
+            ['Volkswagen Tiguan', '2016 - 2026', 'C-Segment SUV', '1.250.000 - 2.850.000 TL'],
+            ['Volkswagen Taigo', '2022 - 2026', 'B-Segment SUV Coupe', '1.250.000 - 1.850.000 TL'],
+            ['Volkswagen T-Roc', '2020 - 2026', 'B-Segment SUV', '1.350.000 - 2.150.000 TL'],
+            ['Ford Puma', '2020 - 2026', 'B-Segment Crossover', '1.050.000 - 1.750.000 TL'],
+            ['Ford Kuga', '2015 - 2026', 'C-Segment SUV', '950.000 - 2.150.000 TL'],
+            ['Ford Transit Custom', '2014 - 2026', 'Ticari / VIP', '850.000 - 2.250.000 TL'],
+            ['Volkswagen Transporter', '2010 - 2026', 'Ticari / VIP', '750.000 - 2.100.000 TL'],
+            ['Hyundai Bayon', '2021 - 2026', 'B-Segment Crossover', '950.000 - 1.550.000 TL'],
+            ['Hyundai Kona', '2018 - 2026', 'B-Segment SUV', '950.000 - 1.850.000 TL'],
+            ['Hyundai Accent Blue', '2011 - 2018', 'B-Segment Sedan', '540.000 - 890.000 TL'],
+            ['Hyundai Elantra', '2011 - 2023', 'C-Segment Sedan', '650.000 - 1.450.000 TL'],
+            ['Hyundai i30', '2012 - 2021', 'C-Segment HB', '680.000 - 1.350.000 TL'],
+            ['Kia Ceed', '2012 - 2025', 'C-Segment HB/SW', '680.000 - 1.550.000 TL'],
+            ['Kia Rio', '2012 - 2023', 'B-Segment HB', '520.000 - 1.050.000 TL'],
+            ['Kia Stonic', '2018 - 2026', 'B-Segment Crossover', '850.000 - 1.450.000 TL'],
+            ['Peugeot 2008', '2014 - 2026', 'B-Segment SUV', '750.000 - 1.850.000 TL'],
+            ['Peugeot 408', '2023 - 2026', 'C-Segment Fastback', '1.650.000 - 2.350.000 TL'],
+            ['Peugeot 508', '2012 - 2024', 'D-Segment Sedan', '780.000 - 2.150.000 TL'],
+            ['Citroen C4', '2011 - 2026', 'C-Segment HB/SUV', '620.000 - 1.750.000 TL'],
+            ['Citroen C5 Aircross', '2019 - 2026', 'C-Segment SUV', '1.250.000 - 2.250.000 TL'],
+            ['Citroen C3', '2017 - 2026', 'B-Segment HB', '640.000 - 1.350.000 TL'],
+            ['Citroen C-Elysee', '2012 - 2021', 'B-Segment Sedan', '480.000 - 820.000 TL'],
+            ['Opel Grandland', '2018 - 2026', 'C-Segment SUV', '1.050.000 - 2.050.000 TL'],
+            ['Opel Mokka', '2013 - 2026', 'B-Segment SUV', '680.000 - 1.750.000 TL'],
+            ['Opel Astra L', '2022 - 2026', 'C-Segment HB', '1.350.000 - 1.950.000 TL'],
+            ['Renault Taliant', '2021 - 2026', 'B-Segment Sedan', '720.000 - 1.250.000 TL'],
+            ['Renault Austral', '2023 - 2026', 'C-Segment SUV', '1.750.000 - 2.650.000 TL'],
+            ['Renault Captur', '2013 - 2026', 'B-Segment SUV', '680.000 - 1.750.000 TL'],
+            ['Renault Kadjar', '2015 - 2022', 'C-Segment SUV', '850.000 - 1.450.000 TL'],
+            ['Nissan Juke', '2011 - 2026', 'B-Segment Crossover', '580.000 - 1.650.000 TL'],
+            ['Nissan X-Trail', '2015 - 2026', 'D-Segment SUV', '1.150.000 - 2.750.000 TL'],
+            ['Toyota Yaris', '2012 - 2026', 'B-Segment HB', '580.000 - 1.550.000 TL'],
+            ['Toyota Yaris Cross', '2022 - 2026', 'B-Segment SUV', '1.250.000 - 1.950.000 TL'],
+            ['Toyota RAV4 Hybrid', '2019 - 2026', 'D-Segment SUV Hibrit', '1.850.000 - 3.350.000 TL'],
+            ['Honda HR-V', '2016 - 2026', 'B/C-Segment SUV', '880.000 - 1.950.000 TL'],
+            ['Honda CR-V', '2013 - 2025', 'C/D-Segment SUV', '1.050.000 - 2.550.000 TL'],
+            ['Honda City', '2021 - 2026', 'B-Segment Sedan', '980.000 - 1.450.000 TL'],
+            ['Skoda Kamiq', '2020 - 2026', 'B-Segment SUV', '1.050.000 - 1.750.000 TL'],
+            ['Skoda Karoq', '2018 - 2026', 'C-Segment SUV', '1.150.000 - 2.150.000 TL'],
+            ['Seat Arona', '2018 - 2026', 'B-Segment SUV', '950.000 - 1.650.000 TL'],
+            ['Seat Ateca', '2017 - 2026', 'C-Segment SUV', '1.100.000 - 2.050.000 TL'],
+            ['Cupra Formentor', '2021 - 2026', 'C-Segment Crossover', '1.750.000 - 2.850.000 TL'],
+            ['BMW 1 Serisi', '2012 - 2026', 'C-Segment HB', '820.000 - 2.150.000 TL'],
+            ['BMW X1', '2016 - 2026', 'C-Segment SUV', '1.250.000 - 2.750.000 TL'],
+            ['BMW X3', '2015 - 2026', 'D-Segment SUV', '1.650.000 - 3.450.000 TL'],
+            ['Mercedes-Benz A Serisi', '2013 - 2025', 'C-Segment HB/Sedan', '950.000 - 2.250.000 TL'],
+            ['Mercedes-Benz GLA', '2014 - 2026', 'C-Segment SUV', '1.150.000 - 2.550.000 TL'],
+            ['Mercedes-Benz GLC', '2016 - 2026', 'D-Segment SUV', '1.850.000 - 3.850.000 TL'],
+            ['Volvo S60', '2011 - 2022', 'D-Segment Sedan', '820.000 - 2.350.000 TL'],
+            ['Volvo XC40', '2019 - 2026', 'C-Segment SUV', '1.450.000 - 2.650.000 TL'],
+            ['Volvo XC60', '2014 - 2026', 'D-Segment SUV', '1.350.000 - 3.550.000 TL'],
+            ['Fiat Punto', '2006 - 2018', 'B-Segment HB', '380.000 - 650.000 TL'],
+            ['Fiat Panda', '2012 - 2025', 'A-Segment Şehir', '420.000 - 890.000 TL'],
+            ['Fiat Fiorino', '2008 - 2024', 'Hafif Ticari', '390.000 - 920.000 TL'],
+            ['Volkswagen Caddy', '2010 - 2026', 'Hafif Ticari', '540.000 - 1.550.000 TL'],
+            ['Ford Connect', '2008 - 2023', 'Hafif Ticari', '450.000 - 1.250.000 TL'],
+            ['Peugeot Rifter', '2019 - 2026', 'Hafif Ticari / MPV', '950.000 - 1.650.000 TL'],
+            ['Opel Combo', '2019 - 2026', 'Hafif Ticari / MPV', '880.000 - 1.550.000 TL'],
+            ['Citroen Berlingo', '2012 - 2026', 'Hafif Ticari / MPV', '550.000 - 1.650.000 TL'],
+            ['Renault Kangoo', '2010 - 2026', 'Hafif Ticari', '480.000 - 1.450.000 TL'],
+            ['Mazda 3', '2009 - 2021', 'C-Segment Sedan/HB', '620.000 - 1.450.000 TL'],
+            ['Mazda CX-3 / CX-5', '2015 - 2022', 'B/C-Segment SUV', '850.000 - 1.850.000 TL'],
+            ['Suzuki Vitara', '2015 - 2026', 'B-Segment SUV', '780.000 - 1.650.000 TL'],
+            ['Suzuki Swift', '2011 - 2025', 'B-Segment HB', '520.000 - 1.150.000 TL'],
+            ['Alfa Romeo Giulietta', '2010 - 2020', 'C-Segment HB', '620.000 - 1.050.000 TL'],
+            ['Alfa Romeo Tonale', '2023 - 2026', 'C-Segment SUV', '1.750.000 - 2.450.000 TL'],
+            ['Chevrolet Cruze', '2009 - 2014', 'C-Segment Sedan', '420.000 - 680.000 TL'],
+            ['Chevrolet Captiva', '2007 - 2016', 'D-Segment SUV', '580.000 - 980.000 TL'],
+            ['Dacia Logan / Lodgy', '2013 - 2021', 'B/MPV Aile', '420.000 - 780.000 TL'],
+            ['Jeep Renegade', '2016 - 2025', 'B-Segment SUV', '820.000 - 1.550.000 TL'],
+            ['Jeep Compass', '2018 - 2025', 'C-Segment SUV', '1.150.000 - 2.150.000 TL'],
+            ['DS 4 / DS 7', '2016 - 2026', 'C/D-Segment Premium', '950.000 - 2.750.000 TL'],
+            ['Mini Cooper / Countryman', '2011 - 2026', 'B/C-Segment', '720.000 - 2.250.000 TL'],
+            ['Audi Q2 / Q3', '2017 - 2026', 'B/C-Segment SUV', '1.250.000 - 2.750.000 TL'],
+            ['Audi Q5', '2013 - 2026', 'D-Segment SUV', '1.450.000 - 3.650.000 TL'],
+            ['BMW X2 / X5', '2018 - 2026', 'C/E-Segment SUV', '1.450.000 - 4.200.000 TL'],
+            ['Mercedes-Benz CLA / GLA / GLB', '2014 - 2026', 'C-Segment', '1.150.000 - 2.850.000 TL'],
+            ['Hyundai i10', '2014 - 2026', 'A-Segment Şehir', '490.000 - 1.150.000 TL'],
+            ['Kia Picanto', '2012 - 2025', 'A-Segment Şehir', '460.000 - 1.050.000 TL'],
+            ['Fiat 500 / 500X', '2012 - 2025', 'A/B-Segment', '560.000 - 1.450.000 TL'],
+            ['Renault Megane E-Tech', '2023 - 2026', 'C-Segment EV', '1.550.000 - 2.150.000 TL'],
+            ['Hyundai Ioniq 5 / Ioniq 6', '2022 - 2026', 'D-Segment EV', '1.750.000 - 2.650.000 TL'],
+            ['Kia EV6 / Niro EV', '2022 - 2026', 'C/D-Segment EV', '1.550.000 - 2.550.000 TL'],
+            ['Ford Ranger', '2013 - 2026', 'Pick-up', '950.000 - 2.650.000 TL'],
+            ['Toyota Hilux', '2013 - 2026', 'Pick-up', '1.050.000 - 2.750.000 TL'],
+            ['Mitsubishi L200', '2012 - 2026', 'Pick-up', '850.000 - 2.250.000 TL'],
+            ['Volkswagen Amarok', '2012 - 2026', 'Pick-up', '950.000 - 2.650.000 TL'],
+            ['Nissan Navara', '2011 - 2021', 'Pick-up', '780.000 - 1.450.000 TL'],
+            ['Skoda Fabia', '2010 - 2026', 'B-Segment HB', '490.000 - 1.350.000 TL'],
+            ['Skoda Scala', '2020 - 2026', 'C-Segment HB', '980.000 - 1.650.000 TL'],
+            ['Opel Insignia', '2010 - 2021', 'D-Segment Sedan', '650.000 - 1.450.000 TL'],
+            ['Peugeot 308', '2014 - 2026', 'C-Segment HB', '680.000 - 1.850.000 TL'],
+            ['Citroen C3 Aircross', '2018 - 2026', 'B-Segment SUV', '780.000 - 1.550.000 TL'],
+            ['Dacia Jogger', '2022 - 2026', '7 Kişilik Aile', '980.000 - 1.480.000 TL'],
+            ['Fiat 124 / Tipo / Albea', '2003 - 2012', 'B/C-Segment Klasik', '260.000 - 460.000 TL'],
+            ['Renault Clio 2 / Symbol Eski', '2002 - 2012', 'B-Segment Klasik', '280.000 - 490.000 TL']
+        ];
+
+        let carModels = [];
+        base150Cars.forEach((c, i) => {
+            carModels.push({
+                id: i + 1,
+                name: c[0],
+                years: c[1],
+                segment: c[2],
+                priceRange: c[3],
+                overview: `${c[0]} (${c[1]}), ${c[2]} sınıfında Türkiye kullanıcılarının yakından tanıdığı bir modeldir. Günlük kullanımda sunduğu pratiklik, kabin yapısı ve donanım dengesi bakım geçmişi ve kullanım tarzına göre şekillenir.`,
+                marketAnalysis: `Tahmini ikinci el fiyat aralığı ${c[3]} bandındadır. ${c[4]} Piyasadaki fiyat farkları model yılı, kilometre, ekspertiz durumu, triger/şanzıman bakımı ve güncel piyasa arz-talebine göre değişmektedir.`,
+                engine: 'Motor ve şanzıman ikilisinde düzenli yağ değişimi, doğru yağ viskozitesi ve zamanında yapılan periyodik bakımlar uzun ömürlü kullanım için temel şarttır.',
+                drive: 'Süspansiyon kondisyonu, lastik seçimi ve rot-balans ayarları yol tutuş ve konfor hissini doğrudan etkiler.',
+                pros: ['Segmentine uygun pratik kullanım özellikleri', 'Bakım geçmişi net örneklerde dengeli performans', 'İkinci elde takip edilen piyasa bilinirliği'],
+                cons: ['Bakımı aksatılmış araçlarda sürpriz masraf riski', 'Donanım, yıl ve kondisyona göre değişen fiyatlar', 'Parça ve servis maliyetlerinin güncel piyasa koşullarına bağlılığı'],
+                comments: buildCommentsForModel(i + 1)
+            });
+        });
+
+        extra106Cars.forEach((c, idx) => {
+            const id = base150Cars.length + idx + 1;
+            carModels.push({
+                id,
+                name: c[0],
+                years: c[1],
+                segment: c[2],
+                priceRange: c[3],
+                overview: `${c[0]} (${c[1]}), ${c[2]} kategorisinde Türkiye otomobil pazarında değerlendirilen modellerden biridir. Kullanım beklentisi, iç mekan ergonomisi ve donanım yapısı açısından alıcıların kendi ihtiyaçlarına göre değerlendirmesi gereken bir alternatiftir.`,
+                marketAnalysis: `Tahmini ikinci el fiyat aralığı ${c[3]} seviyesinde seyretmektedir. Türkiye ikinci el pazarında ${c[2]} segmentindeki araçlarda fiyat oluşumu; model yılı, kilometre, hasar/ekspertiz durumu, bakım geçmişi ve mevcut piyasa hareketliliğine bağlı olarak değişkenlik gösterir. Temiz ve bakımlı örnekler alıcı bulurken yıpranmış araçlarda pazarlık payı öne çıkar.`,
+                engine: 'Güç aktarma organlarının sağlıklı kalması için üretici bakım aralıklarına uymak, yağ/filtre değişimlerini aksatmamak ve soğutma sistemini düzenli kontrol etmek önemlidir.',
+                drive: 'Sürüş konforu ve yol tutuş dengesi lastik kondisyonu, süspansiyon elemanları ve yol zeminine göre farklılık gösterir.',
+                pros: ['İlgili segmentte sunduğu pratik kullanım özellikleri', 'Bakımlı örneklerde dengeli sürüş karakteri', 'Piyasada bilinen model kimliği'],
+                cons: ['İhmal edilmiş bakımlarda onarım masraf ihtimali', 'Kondisyon ve kilometreye göre genişleyen fiyat makası', 'Güncel parça/servis maliyetlerinin dikkate alınması gerekliliği'],
+                comments: buildCommentsForModel(id)
+            });
+        });
+
+        // 100+ KRONİK ARIZA VERİ TABANI
+        const base100Kronik = [
+            ['VAG Grubu DSG Şanzıman', 'VW, Audi, Seat, Skoda', 'Kuru kavramalı şanzımanlarda mekatronik basınç kaybı, kart arızaları veya kavrama aşınmasına bağlı vites geçişlerinde sarsıntı ve silkeleme görülebilir.', '22.000 TL - 35.000 TL'],
+            ['Stellantis 1.2 PureTech Triger Erimesi', 'Peugeot, Citroen, Opel 1.2', 'Motor yağı içinde çalışan triger kayışının zamanla deforme olması veya erimesi sonucu yağ pompası süzgecinde tıkanma ve yağ basıncı düşüşü yaşanabilir.', '18.000 TL - 40.000 TL'],
+            ['BMW N13 / N20 Triger Zincir Paleti', 'BMW 320i ED, 116i, 520i', 'Soğuk çalıştırmada zincir/gergi kaynaklı sesler, palet aşınmaları ve zamanlamada sapma görülebilir.', '35.000 TL - 65.000 TL'],
+            ['Ford Powershift Çift Kavrama Vuruntusu', 'Ford Focus 3, Fiesta', 'Kavrama balatalarının aşınması veya ısınması durumunda kalkışlarda ve vites değişimlerinde titreme/vuruntu hissedilebilir.', '30.000 TL - 50.000 TL'],
+            ['Fiat 1.3 Multijet Yağ Eksiltme & Zincir', 'Fiat Egea, Doblo, Linea', 'Yüksek kilometreli ve bakımı aksatılmış araçlarda yağ tüketimi artabilir, triger zincirinden ses gelebilir.', '12.000 TL - 25.000 TL'],
+            ['Renault EDC Şanzıman Beyin Arızası', 'Clio 4, Megane 3/4, Fluence', 'Vites geçişlerinde gecikme, uyarı mesajları veya kavrama/aktüatör kaynaklı arızalar görülebilir.', '20.000 TL - 38.000 TL'],
+            ['Hyundai / Kia 1.6 GDI Subap Kurum Bağlama', 'i30, ix35, Sportage', 'Direkt enjeksiyonlu yapı nedeniyle emme subaplarında zamanla kurum birikmesi ve rölanti dalgalanması görülebilir.', '8.000 TL - 15.000 TL'],
+            ['Mercedes M274 Kam Mili & Termostat', 'Mercedes C180, E180', 'İlk çalıştırmada mekanik sesler, eksantrik dişli aşınması veya soğutma termostatı arızaları görülebilir.', '40.000 TL - 75.000 TL'],
+            ['Opel 1.4 Turbo (A14NET) Piston Kırma', 'Opel Astra J, Insignia', 'Düşük devirde yüksek yük altında oluşan erken ateşleme veya yağlama sorunları piston hasarına yol açabilir.', '45.000 TL - 80.000 TL'],
+            ['Nissan Qashqai 1.2 DIG-T Yağ Yakma', 'Nissan Qashqai J11', 'Segman ve silindir aşınmasına bağlı artan yağ tüketimi, yağ eksiltme sonucu motor sağlığını tehdit edebilir.', '50.000 TL - 90.000 TL']
+        ];
+
+        const extra95Kronik = [
+            ['Toyota 1.4 D-4D MMT Robot Arızası', 'Corolla, Auris D-4D', 'Yarı otomatik aktüatör yıpranması sonucu vites geçişlerinde kararsızlık ve uyarı ışıkları görülebilir.', '15.000 TL - 28.000 TL'],
+            ['Honda Civic FC5 Direksiyon Kutusu Kilitlenmesi', 'Honda Civic FC5', 'Elektrik destekli direksiyon sisteminde takılma veya sertleşme hissi yaşanabilir.', '25.000 TL - 45.000 TL'],
+            ['Peugeot 1.6 BlueHDi AdBlue Depo Arızası', 'Peugeot 301, 308, 3008', 'AdBlue pompa veya seviye sensörü arızalarında gösterge ekranında uyarı ve menzil sayacı çıkabilir.', '15.000 TL - 30.000 TL'],
+            ['Renault Megane 2 Kartlı Anahtar Okumama', 'Megane 2, Scenic 2', 'Kart okuyucu veya direksiyon kilit mekanizması kaynaklı temassızlık nedeniyle marş/kontak sorunu oluşabilir.', '3.000 TL - 7.000 TL'],
+            ['Ford Focus 2 1.6 TDCi Turbo Hortumu Yarılması', 'Focus 2, C-Max', 'Basınçlı hava hortumlarında çatlama/yarılma sonucu alt devirde güç kaybı ve duman görülebilir.', '2.500 TL - 6.000 TL'],
+            ['Fiat Punto City Direksiyon Arızası', 'Fiat Punto, Panda', 'Elektrikli City direksiyon modülünde veya sensörlerinde arıza oluştuğunda direksiyon ağırlaşabilir.', '6.000 TL - 12.000 TL'],
+            ['Opel Astra H / Corsa D Bobin Arızası', 'Astra H, Corsa D', 'Ateşleme bobini ve buji yıpranması teklemeye, rölanti bozukluğuna ve çekiş düşüklüğüne yol açabilir.', '3.500 TL - 8.000 TL'],
+            ['BMW F30 N20 Motor Yağ Pompası Zinciri', 'BMW 320i, 520i F10', 'Yağlama ve zincir aksamındaki aşınmalar yağ basıncını etkileyebilir.', '40.000 TL - 85.000 TL'],
+            ['Volkswagen Passat B6 Direksiyon Kolon Kilidi', 'Passat B6', 'Direksiyon kolon kilit ünitesindeki mekanik/elektronik arızalar aracın çalışmasını engelleyebilir.', '5.000 TL - 10.000 TL'],
+            ['Chevrolet Cruze / Aveo LPG Subap Eritme', 'Cruze 1.6, Aveo 1.4', 'Yüksek yanma sıcaklığı ve subap yapısı nedeniyle LPG kullanımında subap aşınması görülebilir.', '20.000 TL - 35.000 TL'],
+            ['Hyundai D4FB 1.6 CRDi DPF Tıkanması', 'i30, Ceed, Accent Era', 'Sürekli kısa mesafe kullanımı rejenerasyonu tamamlayamayarak partikül filtresinde doluluğa yol açabilir.', '6.000 TL - 14.000 TL'],
+            ['Citroen C4 MCP Şanzıman Robotu', 'C4, C5 1.6 e-HDi', 'Yarı otomatik vites robotu ve debriyaj bileşenlerindeki aşınma geçiş sarsıntılarına neden olabilir.', '18.000 TL - 32.000 TL'],
+            ['Renault 1.5 dCi Enjektör Geri Dönüş Kaçağı', 'Clio, Megane, Fluence', 'Enjektör geri dönüş değerlerinin bozulması zor çalışma ve rölanti dalgalanmasına yol açabilir.', '12.000 TL - 22.000 TL'],
+            ['Ford Fiesta 1.4 TDCi Enjektör Pulu Yanması', 'Fiesta, Fusion', 'Enjektör bakır pullarının sızdırması kabinde egzoz/yakıt kokusu ve kurum birikimi oluşturabilir.', '2.000 TL - 5.000 TL'],
+            ['Dacia Duster 1.5 dCi Mazot Pompa Çapağı', 'Duster 1, Logan', 'Yakıt sistemi ve yüksek basınç pompasındaki yıpranmalar yakıt hattında partikül riski doğurabilir.', '25.000 TL - 45.000 TL'],
+            ['Audi A4 2.0 TDI Yağ Pompası Mili', 'Audi A4 B7/B8', 'Yağ pompası tahrik milindeki aşınma yağ basıncı uyarısına ve motor hasarına yol açabilir.', '30.000 TL - 70.000 TL'],
+            ['Honda Civic FD6 Direksiyon Kutusu Tıkırtısı', 'Civic FD6', 'Bozuk yollarda direksiyon kutusu burç/boşluk kaynaklı tıkırtı sesleri duyulabilir.', '5.000 TL - 12.000 TL'],
+            ['Volkswagen Golf 6 Sunroof Su Tıkanması', 'Golf 6, Jetta', 'Sunroof su tahliye kanallarının tıkanması yağmur suyunun kabin tabanına sızmasına neden olabilir.', '3.000 TL - 7.000 TL'],
+            ['Kia Sportage DCT Çift Kavrama Isınması', 'Sportage 1.6 CRDi', 'Ağır trafikte sık kalkışlarda şanzıman sıcaklığı artarak koruma/uyarı mesajı verebilir.', '25.000 TL - 40.000 TL'],
+            ['Volvo D2 Powershift Arızası', 'Volvo S60, V40 D2', 'Çift kavramalı şanzımanda yağ bakımı aksatıldığında kaçırma veya vites geçiş sarsıntısı oluşabilir.', '32.000 TL - 55.000 TL'],
+            ['Mercedes W204 CGI Termostat', 'C180 Kompressor', 'Açık kalan termostat motorun ideal çalışma sıcaklığına ulaşmasını geciktirip yakıtı artırabilir.', '6.000 TL - 12.000 TL'],
+            ['BMW E60 / F10 Şaft Takozu', 'BMW 520d, 320d', 'Yıpranan şaft orta askı veya burçları kalkış/vites değişimlerinde titreşim ve vuruntu yapabilir.', '5.000 TL - 11.000 TL'],
+            ['Opel Corsa E Bobin Arızası', 'Corsa E', 'Ateşleme bobinindeki yalıtım bozulmaları motor teklemelerine ve arıza lambasına yol açabilir.', '3.500 TL - 7.000 TL'],
+            ['Fiat Egea 1.4 Fire Yağ Eksiltme', 'Egea 1.4', 'Kullanım tarzı ve yağ viskozitesine bağlı olarak periyot içinde yağ seviyesi azalabilir.', '2.000 TL - 6.000 TL'],
+            ['Renault Clio 4 Rüzgar Sesi', 'Clio 4', 'Yüksek hızlarda kapı fitilleri veya ayna çevresinden rüzgar uğultusu duyulabilir.', '1.500 TL - 3.500 TL'],
+            ['Peugeot 3008 Ekran Kararması', '3008, 5008', 'Multimedya ekranında yazılım donması veya görüntü kaybı gibi elektronik aksaklıklar görülebilir.', '4.000 TL - 9.000 TL'],
+            ['Toyota Yaris CVT Uğultusu', 'Yaris', 'Şanzıman rulman veya yağ yıpranmasına bağlı uğultu sesleri zamanla ortaya çıkabilir.', '20.000 TL - 38.000 TL'],
+            ['Nissan Qashqai J10 Fan Rezistansı', 'Qashqai J10', 'Kalorifer/klima fan kademelerinin çalışmaması rezistans veya soket arızasından kaynaklanabilir.', '2.000 TL - 4.500 TL'],
+            ['Skoda Octavia DSG Vites Şalteri', 'Octavia A7', 'Vites seçici mikro anahtar arızası ekranda P konumuna alma uyarısı çıkarabilir.', '4.500 TL - 9.000 TL'],
+            ['Ford Courier DPF Basınç Sensörü', 'Courier, Fiesta', 'Fark basınç sensörü veya hat arızaları çekiş düşüklüğüne ve arıza lambasına yol açabilir.', '3.000 TL - 6.500 TL'],
+            ['Seat Leon Kapı İçi Trim Zırıltısı', 'Leon 5F', 'Müzik veya bozuk zeminlerde kapı paneli içinden rezonans/zırıltı sesleri gelebilir.', '1.000 TL - 2.500 TL'],
+            ['Suzuki Vitara Radar Sensörü', 'Vitara LY', 'Ön radar sensörünün kirlenmesi veya hizasının bozulması güvenlik sistemlerini devre dışı bırakabilir.', '3.000 TL - 7.000 TL'],
+            ['Hyundai Accent Era Arka Zıplama', 'Accent Era', 'Arka süspansiyon geometrisi ve amortisör kondisyonu bozuk yollarda zıplama hissi yaratabilir.', '3.500 TL - 8.000 TL'],
+            ['Volkswagen Jetta Kalorifer Tıkanması', 'Jetta 6', 'Kalorifer peteğinde tortu birikmesi kabin sağ/sol hava çıkışlarında ısı farkı oluşturabilir.', '4.000 TL - 8.500 TL'],
+            ['Alfa Romeo Giulietta TCT Yağ Kaçağı', 'Giulietta', 'Çift kavramalı şanzıman hidrolik/yağ devrelerinde sızıntı veya basınç kaybı görülebilir.', '22.000 TL - 38.000 TL'],
+            ['BMW E90 N46 Subap Lastiği Duman', '320i E90', 'Sertleşen subap lastikleri yağın yanma odasına sızmasına ve egzozdan mavi dumana neden olabilir.', '18.000 TL - 35.000 TL'],
+            ['Audi A3 Devirdaim Kilitlenmesi', 'A3 8V', 'Devirdaim pompası veya termostat modülü arızaları hararet yükselmesine yol açabilir.', '8.000 TL - 16.000 TL'],
+            ['Opel Insignia O-Ring Yağ Kaçağı', 'Insignia A', 'Yağ pompası emiş hattındaki conta/O-ring sertleşmesi yağ basıncını düşürebilir.', '25.000 TL - 60.000 TL'],
+            ['Honda Civic 1.5 Turbo Yağ Seyrelmesi', 'Civic FK7', 'Kısa mesafeli soğuk kullanımlarda yakıtın motor yağına karışma eğilimi takip edilmelidir.', '3.000 TL - 7.000 TL'],
+            ['TOGG T10X Ekran Resetleme', 'TOGG T10X', 'Bilgi-eğlence sisteminde yazılım kaynaklı yeniden başlama durumları güncelleme ile giderilebilir.', 'Ücretsiz Güncelleme'],
+            ['VW 1.4 TSI / 1.5 TSI Devirdaim Kaçağı', 'Golf, Passat, Leon, Octavia', 'Elektrikli/mekanik su pompası gövdesinden soğutma sıvısı sızıntısı görülebilir.', '7.500 TL - 15.000 TL'],
+            ['Renault 1.3 TCe Termostat & Su Hattı', 'Megane 4, Clio 5, Captur', 'Soğutma sistemi hortum ve sensörlerinde kaçak veya uyarı ışığı takip edilmelidir.', '5.000 TL - 11.000 TL'],
+            ['Ford 1.0 EcoBoost Soğutma Suyu Kaçağı', 'Focus, Fiesta, EcoSport', 'Soğutma hattı bağlantılarındaki kaçaklar hararet riski oluşturabileceğinden erken kontrol önemlidir.', '9.000 TL - 22.000 TL'],
+            ['Peugeot / Citroen 1.5 BlueHDi Eksantrik Zinciri', '308, 3008, C5 Aircross', 'Kam milleri arası ince zincir aşınması ve gergi sesleri periyodik bakımda dinlenmelidir.', '16.000 TL - 34.000 TL'],
+            ['Hyundai / Kia 1.6 CRDi Turbo Aktüatör', 'i30, Tucson, Sportage', 'Değişken geometrili turbo aktüatör arızaları alt devir çekiş kaybına yol açabilir.', '6.500 TL - 14.000 TL'],
+            ['Toyota Hybrid Batarya Fan Tozlanması', 'Corolla Hybrid, C-HR Hybrid', 'Arka koltuk altındaki hibrit batarya soğutma hava kanalının tozlanması batarya ısınmasını artırabilir.', '1.500 TL - 4.000 TL'],
+            ['BMW N47 2.0d Triger Zinciri Sesi', '320d, 520d, X3', 'Arka tarafta yer alan zincir setinde uzama veya gergi yıpranması sesle kendini belli edebilir.', '35.000 TL - 70.000 TL'],
+            ['Mercedes OM651 Enjektör & Zincir Bakımı', 'C180 CDI, C200 CDI, E220 CDI', 'Enjektör kalibrasyonu ve zincir/gergi kontrolü düzenli yapıldığında motor ömrü desteklenir.', '20.000 TL - 45.000 TL'],
+            ['Audi S-Tronic Kavrama & Mekatronik', 'A3, A4, Q3, Q5', 'Yoğun trafikte şanzıman ısınması, silkeleme veya mekatronik basınç arızaları görülebilir.', '28.000 TL - 55.000 TL'],
+            ['Nissan Qashqai CVT Şanzıman Basınç Kaybı', 'Qashqai, X-Trail', 'CVT şanzımanda yağ değişimlerinin gecikmesi kayış/kasnak aşınmasına ve uğultuya yol açabilir.', '30.000 TL - 65.000 TL'],
+            ['Dacia Duster 1.5 dCi Turbo Wastegate / Hortum', 'Duster, Sandero', 'Bozuk yollarda alt takım ve turbo basınç hatlarında gevşeme/kaçak kontrolü yapılmalıdır.', '4.000 TL - 10.000 TL'],
+            ['Fiat Egea Uconnect Ekran Donması', 'Egea Sedan/HB/Cross', 'Multimedya ünitesinde donma, Bluetooth kopması veya dokunmatik gecikmesi görülebilir.', '3.000 TL - 8.000 TL'],
+            ['Renault Megane 3 / 4 Ön Amortisör Takozu', 'Megane 3, Megane 4', 'Kasis geçişlerinde ön takımdan gelen tıkırtılar amortisör takozu ve z rotlardan kaynaklanabilir.', '3.500 TL - 8.000 TL'],
+            ['Ford Focus 3 Elektrikli Direksiyon / Aks', 'Focus 3 / 3.5', 'Hızlanmada ön taraftan gelen titreşim akslardan, bozuk yoldaki sesler alt takımdan gelebilir.', '5.000 TL - 14.000 TL'],
+            ['Opel Astra K Ön Far / LED Modül Nemlenmesi', 'Astra K', 'Far içi buğulanma veya elektronik modül arızaları aydınlatma uyarısına yol açabilir.', '6.000 TL - 16.000 TL'],
+            ['Honda Civic i-VTEC VTEC Valf / Yağ Müşürü', 'Civic FD6, FB7, FC5', 'Yağ müşürü veya VTEC selenoid contası kaçakları yağ sızıntısı olarak görülebilir.', '2.500 TL - 6.500 TL'],
+            ['Toyota Corolla Valvematic / Yağ Seviyesi', 'Corolla 1.6', 'Bakım aralıklarında motor yağ seviyesinin düzenli kontrolü motor sağlığı için önemlidir.', '2.000 TL - 5.000 TL'],
+            ['Volkswagen Polo / Ibiza Direksiyon Pompası', 'Polo, Ibiza', 'Elektro-hidrolik veya elektrikli direksiyon sistemlerinde sensör/pompa arızaları görülebilir.', '7.000 TL - 16.000 TL'],
+            ['Peugeot 2008 / 3008 EAT8 Yağ Bakımı', 'EAT8 Şanzımanlı Modeller', 'Tam otomatik şanzımanda uzun km’lerde yağ kalitesi ve vites geçiş yumuşaklığı kontrol edilmelidir.', '8.000 TL - 16.000 TL'],
+            ['Hyundai Tucson / ix35 Direksiyon Kaplin Sesi', 'Tucson, ix35', 'Direksiyon kolonundaki elastik kaplin yıprandığında direksiyon çevirirken tıkırtı duyulabilir.', '2.000 TL - 5.000 TL'],
+            ['Kia Sportage Panoramik Cam Tavan Fitil Sesi', 'Sportage', 'Cam tavan mekanizması ve fitillerinde rüzgar veya tıkırtı oluşmaması için bakım önemlidir.', '2.500 TL - 7.000 TL'],
+            ['Volvo Powershift / Geartronic Yağ Değişimi', 'S60, V40, XC60', 'Şanzıman yağının km dolmadan yenilenmesi geçiş konforunun korunmasına yardımcı olur.', '9.000 TL - 18.000 TL'],
+            ['Mazda SkyActiv-G / D Bakım & Egzoz Sensörleri', 'Mazda 3, CX-3, CX-5', 'Emisyon ve oksijen/DPF sensör arızaları motor arıza lambası yakabilir.', '5.000 TL - 13.000 TL'],
+            ['Alfa Romeo Giulietta DNA Seçici / Body Computer', 'Giulietta', 'Elektrik/sensör kaynaklı uyarılar akü sağlığı ve soket kontrolleriyle değerlendirilmelidir.', '4.000 TL - 10.000 TL'],
+            ['Suzuki Vitara Süspansiyon & Fren Balata Aşınması', 'Vitara', 'Arazi/bozuk yol kullanımında alt takım burçları ve fren elemanları daha hızlı yıpranabilir.', '4.000 TL - 9.000 TL'],
+            ['Citroen C5 Aircross AdBlue & Emisyon Sensörleri', 'C5 Aircross', 'NOx ve AdBlue hattı arızaları uyarı mesajlarına neden olabilir.', '14.000 TL - 28.000 TL'],
+            ['Skoda Superb Elektrikli Bagaj / Sensör Arızası', 'Superb B8', 'Bagaj kapağı amortisör veya sensörlerinde gecikme/arıza görülebilir.', '6.000 TL - 15.000 TL'],
+            ['Seat Leon Su Pompası & Termostat Modülü', 'Leon Mk3', 'Soğutma suyu eksiltme veya hararet dalgalanmalarında termostat/devirdaim kontrol edilmelidir.', '7.500 TL - 15.000 TL'],
+            ['Audi A4 / A5 Yağ Ayırıcı (PCV) Valfi', 'Audi TFSI Modeller', 'Karter havalandırma valfi arızaları yağ tüketimine ve rölanti bozukluğuna yol açabilir.', '5.500 TL - 12.000 TL'],
+            ['BMW E90 / F30 Radyatör & Genleşme Kabı', 'BMW 3 Serisi', 'Yüksek ısı ve yaşa bağlı plastik soğutma parçalarında çatlak/kaçak görülebilir.', '6.000 TL - 14.000 TL'],
+            ['Mercedes W205 Fren / Süspansiyon Burçları', 'C180, C200', 'Ağır gövde nedeniyle ön alt takım burçları ve disk/balata aşınmaları takip edilmelidir.', '8.000 TL - 18.000 TL'],
+            ['Fiat Doblo / Fiorino EGR & Emme Manifoldu Kurumu', '1.3 / 1.6 Multijet', 'Şehir içi düşük devir kullanımda EGR ve emme hattında kurum birikimi oluşabilir.', '5.000 TL - 12.000 TL'],
+            ['Ford Courier / Transit Enjektör & DPF Bakımı', '1.5 TDCi / 2.0 EcoBlue', 'Yüklü kullanımda yakıt kalitesi, enjektör ve DPF rejenerasyon sağlığı önemlidir.', '8.000 TL - 20.000 TL'],
+            ['Volkswagen Transporter EGR & Soğutucu', 'T5 / T6 2.0 TDI', 'EGR soğutucu kaçakları veya tıkanmaları soğutma suyu eksiltmeye yol açabilir.', '12.000 TL - 24.000 TL'],
+            ['Renault Clio 5 / Captur Yakıt Pompası / Sensör', 'Clio 5, Captur', 'Yakıt sistemi veya sensör kaynaklı tekleme/uyarı durumlarında arıza kodu okunmalıdır.', '4.500 TL - 10.000 TL'],
+            ['Hyundai i20 / Bayon Debriyaj / Şanzıman Yağı', 'i20, Bayon', 'Şanzıman geçiş akıcılığı ve kavrama kondisyonu düzenli kontrollerle korunmalıdır.', '5.000 TL - 12.000 TL'],
+            ['Kia Ceed / Rio Direksiyon & Alt Takım', 'Ceed, Rio', 'Ön takım rotil, z rot ve amortisör takozlarında zamanla boşluk oluşabilir.', '3.500 TL - 8.500 TL'],
+            ['Peugeot 208 / 308 Klima Kompresörü / Gaz Kaçağı', '208, 308', 'Klima soğutma performansındaki düşüşte kaçak testi ve kompresör kontrolü yapılmalıdır.', '5.000 TL - 13.000 TL'],
+            ['Opel Corsa / Crossland Triger & Yağ Kontrolü', 'Corsa, Crossland', 'Yağ seviyesinin ve triger kayışının düzenli kontrolü motor güvenliği açısından önemlidir.', '8.000 TL - 19.000 TL'],
+            ['Dacia Duster 4x4 Transfer / Şaft Bakımı', 'Duster 4x4', 'Dört çeker aktarma elemanlarının yağ ve bağlantı kontrolleri aksatılmamalıdır.', '6.000 TL - 14.000 TL'],
+            ['Nissan Qashqai Park / Kamera / Radar Sensörleri', 'Qashqai', 'Çevre görüş ve park sensörlerinde kirlenme veya soket arızası uyarı verebilir.', '3.000 TL - 8.000 TL'],
+            ['Toyota Corolla Multidrive S / CVT Bakımı', 'Corolla', 'Şanzıman yağı ve soğutma durumu km aralığına göre kontrol edilmelidir.', '6.500 TL - 13.000 TL'],
+            ['Honda Civic CVT Şanzıman Yağı Değişimi', 'Civic FC5 / FE1', 'CVT şanzımanlarda doğru sıvı ile periyodik değişim şanzıman ömrüne katkı sağlar.', '6.000 TL - 11.000 TL'],
+            ['Chevrolet Cruze Termostat & Su Kabı Çatlağı', 'Cruze', 'Soğutma sistemi genleşme kabı ve termostatında yaşa bağlı kaçaklar görülebilir.', '3.500 TL - 8.000 TL'],
+            ['Jeep Renegade / Compass Elektronik & Sensör', 'Renegade, Compass', 'Akü voltajı düştüğünde çeşitli sürüş destek uyarıları ekrana yansıyabilir.', '4.000 TL - 10.000 TL'],
+            ['Mitsubishi L200 / Toyota Hilux Turbo & DPF', 'Pick-up Modeller', 'Ağır yük ve arazi kullanımında turbo, enjektör ve DPF bakımları önemlidir.', '12.000 TL - 28.000 TL'],
+            ['Tesla Model Y / Elektrikli Süspansiyon & Lastik', 'Elektrikli Modeller', 'Yüksek tork ve araç ağırlığı nedeniyle lastik aşınması ve alt takım kontrolü önemlidir.', '8.000 TL - 18.000 TL'],
+            ['Chery Tiggo / Omoda Multimedya & Sensör Yazılımı', 'Chery Modeller', 'Bilgi-eğlence ve sürüş destek sistemlerinde güncel yazılım sürümleri takip edilmelidir.', '2.500 TL - 7.500 TL'],
+            ['BYD Atto 3 / Seal U Şarj & 12V Akü Kontrolü', 'BYD Modeller', 'Elektrikli araçlarda 12V yardımcı akü sağlığı ve şarj portu bakımı önemlidir.', '3.000 TL - 8.500 TL'],
+            ['MG HS / ZS Fren & Süspansiyon Kontrolü', 'MG Modeller', 'Günlük kullanımda fren balata/disk ve süspansiyon elemanları rutin bakımda incelenmelidir.', '5.000 TL - 12.000 TL'],
+            ['Audi Q3 / Q5 Haldex / Quattro Aktarma Bakımı', 'Audi SUV Modeller', 'Dört çeker sistem yağ ve filtre bakımları üretici periyoduna göre yapılmalıdır.', '9.000 TL - 19.000 TL'],
+            ['BMW X1 / X3 EGR & Soğutma Hattı', 'BMW X Serisi', 'EGR vanası, soğutucu ve su hatları düzenli olarak kontrol edilmelidir.', '12.000 TL - 26.000 TL'],
+            ['Mercedes GLA / GLC Fren & Alt Takım Bakımı', 'Mercedes SUV Modeller', 'Fren sistemi ve yürüyen aksam parçalarının orijinal/muadil kalitesi konforu korur.', '10.000 TL - 24.000 TL'],
+            ['Volvo XC40 / XC60 Sensör & Bakım Kayıtları', 'Volvo SUV Modeller', 'Güvenlik sensörlerinin temizliği ve periyodik servis bakımları önemlidir.', '8.000 TL - 18.000 TL'],
+            ['Fiat Fiorino / Doblo Debriyaj & Volant', 'Hafif Ticari', 'Şehir içi yoğun dur-kalk kullanımda debriyaj seti ve volant aşınması görülebilir.', '9.000 TL - 18.000 TL'],
+            ['Volkswagen Caddy / Transporter Kapı & Kilit', 'Ticari Modeller', 'Sürgülü kapı makara ve kilit mekanizmalarının yağlanması/bakımı pratiklik sağlar.', '3.000 TL - 8.000 TL'],
+            ['Renault Kangoo / Trafic Enjektör & Mazot Hattı', 'Ticari Modeller', 'Yakıt hattı ve enjektör sağlığı çekiş ve tüketim için kritik öneme sahiptir.', '10.000 TL - 22.000 TL'],
+            ['Peugeot Rifter / Citroen Berlingo Süspansiyon', 'MPV / Ticari', 'Yük ve aile kullanımında arka süspansiyon ve fren kondisyonu kontrol edilmelidir.', '5.000 TL - 11.000 TL'],
+            ['Hyundai Accent Blue / i30 Fren & Rot Ayarı', 'Hyundai Modeller', 'Düzenli rot-balans ve fren bakımı güvenli sürüş sağlar.', '3.000 TL - 7.500 TL'],
+            ['Ford Focus / Fiesta Alternatör & Akü Şarjı', 'Ford Modeller', 'Şarj dinamosu ve akü voltajı düşük kaldığında elektronik uyarılar görülebilir.', '4.500 TL - 10.000 TL'],
+            ['Genel Kronik: Hararet & Termostat / Devirdaim', 'Tüm Araçlar', 'Soğutma sıvısı eksilmesi veya termostat/devirdaim arızaları motor conta hasarına yol açabilir.', '5.000 TL - 18.000 TL'],
+            ['Genel Kronik: Katalitik Konvertör / Oksijen Sensörü', 'Benzinli / LPG Araçlar', 'Yanlış karışım veya ateşleme problemleri katalitik konvertör ömrünü kısaltabilir.', '7.000 TL - 22.000 TL'],
+            ['Genel Kronik: DPF & EGR Kurum Birikimi', 'Dizel Araçlar', 'Kısa mesafe ve düşük devir sürüşü DPF ve EGR tıkanıklığını hızlandırabilir.', '7.000 TL - 18.000 TL'],
+            ['Genel Kronik: Aks Körüğü & Aks Kafası Tıkırtısı', 'Önden Çeker Araçlar', 'Yırtılan aks körüğünden gresin çıkması ve toz girmesi virajda tıklamaya yol açabilir.', '3.000 TL - 8.500 TL'],
+            ['Genel Kronik: Fren Kaliper Pimi & Disk Eğilmesi', 'Tüm Araçlar', 'Aşırı ısınma veya paslanma frenlemede titreme ve çekmeye neden olabilir.', '3.500 TL - 9.500 TL']
+        ];
+
+        let kronikData = [];
+        base100Kronik.concat(extra95Kronik).forEach((k, idx) => {
+            kronikData.push({
+                id: idx + 1,
+                title: k[0],
+                model: k[1],
+                problem: `${k[2]} Erken belirtilerin dikkate alınması ve uzman servis kontrolü olası büyük masrafların önüne geçmeye yardımcı olur.`,
+                cost: k[3]
+            });
+        });
+
+        let ustaData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTopics(topics);
+            renderModels(carModels);
+            renderKronik(kronikData);
+            renderUsta();
+            lucide.createIcons();
+        });
+
+        function switchTab(tabName) {
+            ['forum', 'detail', 'models', 'model-detail', 'kronik', 'usta', 'profile', 'gider'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (navBtn) {
+                    navBtn.className = "flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+                }
+            });
+
+            const activeEl = document.getElementById(`tab-${tabName}`);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+                activeEl.classList.add('flex');
+            }
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav) {
+                activeNav.className = "flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-white bg-slate-900 transition cursor-pointer";
+            }
+
+            if (tabName === 'profile') {
+                renderProfileTab();
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            switchTab('forum');
+        }
+
+        // YASAL SAYFALAR MODAL YÖNETİMİ
+        function openLegalModal(type) {
+            const titleEl = document.getElementById('legalModalTitle');
+            const bodyEl = document.getElementById('legalModalBody');
+
+            if (type === 'about') {
+                titleEl.innerText = 'Hakkımızda — OtoForum & AutoGaraj';
+                bodyEl.innerHTML = `
+                    <p><strong>OtoForum & AutoGaraj</strong>, otomobil kullanıcılarının gerçek sürüş deneyimlerini, ikinci el alım-satım tecrübelerini, kronik arıza gözlemlerini ve usta/servis değerlendirmelerini paylaşabilmesi için oluşturulmuş bağımsız bir otomotiv rehberi ve topluluk platformudur.</p>
+                    <p>Amacımız; Türkiye yollarındaki araçların günlük kullanımdaki artı ve eksilerini, ikinci el piyasa dinamiklerini ve olası kronik arıza noktalarını şeffaf bir şekilde ortaya koyarak sürücülerin daha bilinçli kararlar almasına destek olmaktır.</p>
+                    <p>Platformdaki teknik notlar, piyasa değerlendirmeleri ve maliyet aralıkları bilgilendirme amaçlıdır; kesin arıza tespiti ve onarım için yetkili veya uzman servis görüşü alınmalıdır.</p>
+                `;
+            } else if (type === 'contact') {
+                titleEl.innerText = 'İletişim';
+                bodyEl.innerHTML = `
+                    <p>Öneri, model/arıza ekleme talebi, düzeltme bildirimi veya iş birliği/reklam görüşmeleri için doğrudan e-posta üzerinden ulaşabilirsiniz:</p>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs font-bold text-slate-500">İletişim E-Postası</p>
+                        <p class="text-base font-extrabold text-slate-900 mt-1">fatihakin06@icloud.com</p>
+                    </div>
+                    <form onsubmit="handleContactSubmit(event)" class="space-y-3 pt-2">
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Adınız / Konu</label>
+                            <input type="text" id="contactSubject" required placeholder="Örn: Reklam / Model Önerisi" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-600 block mb-1">Mesajınız</label>
+                            <textarea id="contactMessage" rows="3" required placeholder="Mesajınızı yazın..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="btn-green text-xs px-5 py-2.5 rounded-xl font-bold">Mesaj Hazırla / Gönder</button>
+                    </form>
+                `;
+            } else if (type === 'privacy') {
+                titleEl.innerText = 'Gizlilik Politikası (Privacy Policy)';
+                bodyEl.innerHTML = `
+                    <p><strong>OtoForum & AutoGaraj</strong> olarak kullanıcı gizliliğine önem veriyoruz. Sitemizde kullanıcı deneyimini iyileştirmek, site performansını ölçmek ve ileride reklam gösterimi sağlamak amacıyla çerezler (cookies) ve benzeri teknolojiler kullanılabilir.</p>
+                    <p>İlerleyen aşamalarda Google AdSense gibi üçüncü taraf reklam sağlayıcıları; ilgi alanlarına dayalı reklamlar sunmak, reklam performansını ölçmek ve siteler arası etkileşimleri değerlendirmek için çerezler kullanabilir. Kullanıcılar tarayıcı ayarları üzerinden çerez tercihlerini yönetebilir veya devre dışı bırakabilir.</p>
+                    <p>İletişim veya profil alanlarına gönüllü olarak girilen bilgiler yalnızca ilgili işlemin yürütülmesi amacıyla değerlendirilir ve üçüncü taraflarla izinsiz paylaşılmaz.</p>
+                `;
+            } else if (type === 'terms') {
+                titleEl.innerText = 'Kullanım Koşulları (Terms of Use)';
+                bodyEl.innerHTML = `
+                    <p>OtoForum & AutoGaraj platformunu kullanan tüm ziyaretçiler ve üyeler aşağıdaki temel koşulları kabul etmiş sayılır:</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Forumda ve araç sayfalarında paylaşılan yorumlar, başlıklar ve usta/servis değerlendirmeleri ilgili kullanıcının kendi kişisel görüş ve sorumluluğundadır.</li>
+                        <li>Hakaret, hukuka aykırı içerik, yanıltıcı bilgi veya spam niteliğindeki paylaşımlar platform yöneticisi tarafından kaldırılabilir.</li>
+                        <li>Sitede yer alan tahmini arıza masrafları, piyasa aralıkları ve maliyet hesaplamaları genel bilgilendirme amaçlıdır; kesin fiyat ve teknik kararlar kullanıcı sorumluluğundadır.</li>
+                    </ul>
+                `;
+            }
+
+            document.getElementById('legalModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legalModal').classList.add('hidden');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const subj = encodeURIComponent(document.getElementById('contactSubject').value.trim());
+            const body = encodeURIComponent(document.getElementById('contactMessage').value.trim());
+            window.location.href = `mailto:fatihakin06@icloud.com?subject=${subj}&body=${body}`;
+            alert('E-posta istemciniz açılıyor (fatihakin06@icloud.com).');
+            closeLegalModal();
+        }
+
+        function renderTopics(list) {
+            const container = document.getElementById('forumTopicList');
+            container.innerHTML = '';
+            if (list.length === 0) {
+                container.innerHTML = `<div class="card-white rounded-2xl p-8 text-center text-sm text-slate-500">Aramanızla eşleşen forum konusu bulunamadı.</div>`;
+                return;
+            }
+            list.forEach(topic => {
+                const card = document.createElement('div');
+                card.className = "card-white rounded-2xl p-5 cursor-pointer flex flex-col gap-3";
+                card.onclick = () => openTopicDetail(topic.id);
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span class="badge-cat px-2.5 py-1 rounded-lg">${topic.category}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-700">${topic.author}</span>
+                            <span>•</span>
+                            <span>${topic.time}</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 hover:text-green-600 transition leading-snug">${topic.title}</h3>
+                    <div class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${topic.content.replace(/<[^>]*>?/gm, '')}</div>
+                    <div class="flex items-center gap-5 text-xs text-slate-400 pt-3 border-t border-slate-100 mt-1">
+                        <span class="flex items-center gap-1.5"><i data-lucide="eye" class="w-4 h-4"></i> ${topic.views} Okunma</span>
+                        <span class="flex items-center gap-1.5 text-slate-900 font-bold"><i data-lucide="message-square" class="w-4 h-4 text-green-600"></i> ${topic.comments.length} Yanıt</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openTopicDetail(id) {
+            const topic = topics.find(t => t.id === id);
+            if (!topic) return;
+            activeTopicId = id;
+            topic.views += 1;
+
+            document.getElementById('detailCategory').innerText = topic.category;
+            document.getElementById('detailTitle').innerText = topic.title;
+            document.getElementById('detailAuthor').innerText = topic.author;
+            document.getElementById('detailTime').innerText = topic.time;
+            document.getElementById('detailContent').innerHTML = topic.content;
+
+            renderDetailComments(topic.comments);
+            switchTab('detail');
+        }
+
+        function renderDetailComments(comments) {
+            const container = document.getElementById('detailComments');
+            container.innerHTML = '';
+            if (!comments || comments.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Henüz yanıt yok. İlk yanıtı siz yazın!</p>`;
+                return;
+            }
+            comments.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 border border-slate-200 p-4 rounded-xl text-xs flex flex-col gap-2";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${c.author}</span>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">${c.text}</p>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function postDetailComment() {
+            const input = document.getElementById('detailCommentInput');
+            const val = input.value.trim();
+            if (!val || !activeTopicId) return;
+            const topic = topics.find(t => t.id === activeTopicId);
+            if (!topic) return;
+
+            const authorName = currentUser || 'Sürücü (Misafir)';
+            topic.comments.push({ author: authorName, time: 'Şimdi', text: val });
+            renderDetailComments(topic.comments);
+            renderTopics(topics);
+            input.value = '';
+        }
+
+        function renderModels(list) {
+            const container = document.getElementById('modelsGrid');
+            container.innerHTML = '';
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full card-white rounded-2xl p-8 text-center text-sm text-slate-500">Aramanızla eşleşen araç modeli bulunamadı.</div>`;
+                return;
+            }
+            list.forEach(m => {
+                const div = document.createElement('div');
+                div.className = "card-white rounded-2xl p-5 flex flex-col justify-between cursor-pointer hover:border-blue-500 gap-3";
+                div.onclick = () => openModelDetail(m.id);
+                div.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center gap-2 mb-2">
+                            <span class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2.5 py-1 rounded-md">${m.segment}</span>
+                            <span class="text-[11px] font-extrabold text-slate-400">${m.years}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-lg leading-tight mb-1">${m.name}</h4>
+                        <p class="text-xs font-extrabold text-emerald-700 mb-2">Ort. İkinci El: ${m.priceRange}</p>
+                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">${m.marketAnalysis || m.overview}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-blue-600">
+                        <span>Pazar Analizi & Yorumlar (${(m.comments || []).length})</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function openModelDetail(id) {
+            const item = carModels.find(m => m.id === id);
+            if (!item) return;
+            activeModelId = id;
+
+            document.getElementById('modelDetailSegment').innerText = item.segment;
+            document.getElementById('modelDetailPriceBadge').innerText = `İkinci El Aralığı: ${item.priceRange}`;
+            document.getElementById('modelDetailName').innerText = item.name;
+            document.getElementById('modelDetailYears').innerText = `Üretim Yılları: ${item.years}`;
+            document.getElementById('modelDetailOverview').innerText = item.overview;
+            document.getElementById('modelDetailMarket').innerText = item.marketAnalysis || item.overview;
+            document.getElementById('modelDetailEngine').innerText = item.engine || 'Detaylı motor bilgisi eklendi.';
+            document.getElementById('modelDetailDrive').innerText = item.drive || 'Detaylı sürüş ve konfor analizi.';
+
+            const prosEl = document.getElementById('modelDetailPros');
+            prosEl.innerHTML = item.pros.map(p => `<li>${p}</li>`).join('');
+
+            const consEl = document.getElementById('modelDetailCons');
+            consEl.innerHTML = item.cons.map(c => `<li>${c}</li>`).join('');
+
+            renderModelComments(item.comments || []);
+            switchTab('model-detail');
+        }
+
+        function renderModelComments(comments) {
+            const container = document.getElementById('modelDetailComments');
+            container.innerHTML = '';
+            if (!comments || comments.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">Bu araç hakkında henüz yorum eklenmemiş. İlk yorumu siz yapın!</p>`;
+                return;
+            }
+            comments.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 border border-slate-200 p-4 rounded-xl text-xs flex flex-col gap-2";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${c.author}</span>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">${c.text}</p>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function postModelComment() {
+            const input = document.getElementById('modelCommentInput');
+            const val = input.value.trim();
+            if (!val || !activeModelId) return;
+            const item = carModels.find(m => m.id === activeModelId);
+            if (item) {
+                if (!item.comments) item.comments = [];
+                const authorName = currentUser ? `${currentUser} (Üye)` : 'Sürücü (Misafir)';
+                item.comments.push({ author: authorName, text: val });
+                renderModelComments(item.comments);
+                renderModels(carModels);
+                input.value = '';
+            }
+        }
+
+        function renderKronik(list = kronikData) {
+            const container = document.getElementById('kronikList');
+            container.innerHTML = '';
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full card-white rounded-2xl p-8 text-center text-sm text-slate-500">Aramanızla eşleşen kronik arıza bulunamadı.</div>`;
+                return;
+            }
+            list.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "card-white p-5 rounded-2xl flex flex-col justify-between gap-3";
+                div.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-extrabold text-slate-900 text-base">${item.title}</h4>
+                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-md shrink-0">${item.model}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${item.problem}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 text-xs text-red-600 font-bold">Tahmini Masraf: ${item.cost}</div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function renderUsta() {
+            const container = document.getElementById('ustaList');
+            if (!container) return;
+            container.innerHTML = '';
+            if (ustaData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-white border border-dashed border-slate-300 rounded-2xl">
+                        <i data-lucide="wrench" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                        <h4 class="text-slate-900 font-extrabold text-lg mb-1">Henüz Usta Önerisi Yapılmadı</h4>
+                        <p class="text-xs text-slate-500 mb-5 max-w-sm mx-auto">Gittiğiniz sanayi ustasını ve deneyiminizi ekleyin!</p>
+                        <button type="button" onclick="openNewUstaModal()" class="btn-green text-xs px-5 py-3 rounded-xl font-bold shadow-sm">İlk Servisi Ekleyin</button>
+                    </div>
+                `;
+            } else {
+                ustaData.forEach(usta => {
+                    const card = document.createElement('div');
+                    card.className = "card-white p-5 rounded-2xl flex flex-col gap-2";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-extrabold text-slate-900 text-base">${usta.name}</h4>
+                            <span class="bg-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded-md font-bold">${usta.city}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500">Uzmanlık: ${usta.brand}</p>
+                        <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1">${usta.desc}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function renderProfileTab() {
+            const area = document.getElementById('profileContentArea');
+            if (!currentUser) {
+                area.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 p-5 rounded-2xl text-amber-900 text-sm mb-4">
+                        Henüz giriş yapmadınız. Lütfen kayıt olun veya giriş yapın.
+                    </div>
+                    <button type="button" onclick="openAuthModal()" class="btn-green text-xs px-5 py-3 rounded-xl font-bold">Kayıt Ol / Giriş Yap</button>
+                `;
+                return;
+            }
+
+            area.innerHTML = `
+                <form onsubmit="handleProfileUpdate(event)" class="flex flex-col gap-4">
+                    <div>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">Ad Soyad / Kullanıcı Adı</label>
+                        <input type="text" id="profName" value="${userProfile.name}" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">E-Posta Adresi</label>
+                        <input type="email" id="profEmail" value="${userProfile.email}" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">Sahip Olduğunuz Araç</label>
+                        <input type="text" id="profCar" value="${userProfile.car}" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">Şehir</label>
+                        <input type="text" id="profCity" value="${userProfile.city}" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button type="submit" class="btn-green text-xs px-6 py-3 rounded-xl font-bold shadow-sm">Bilgileri Güncelle</button>
+                        <button type="button" onclick="handleLogout()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs px-5 py-3 rounded-xl font-bold transition cursor-pointer">Çıkış Yap</button>
+                    </div>
+                </form>
+            `;
+        }
+
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            userProfile.name = document.getElementById('profName').value.trim();
+            userProfile.email = document.getElementById('profEmail').value.trim();
+            userProfile.car = document.getElementById('profCar').value.trim();
+            userProfile.city = document.getElementById('profCity').value.trim();
+            currentUser = userProfile.name;
+
+            updateNavAuthBadge();
+            alert('Hesap bilgileriniz başarıyla güncellendi!');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            userProfile = { name: '', email: '', car: '', city: '' };
+            updateNavAuthBadge();
+            switchTab('forum');
+        }
+
+        function updateNavAuthBadge() {
+            const authArea = document.getElementById('navAuthArea');
+            if (!authArea) return;
+            if (currentUser) {
+                authArea.innerHTML = `
+                    <div onclick="switchTab('profile')" class="flex items-center gap-2 bg-green-50 border border-green-200 px-3.5 py-2 rounded-xl text-green-800 text-xs font-bold cursor-pointer hover:bg-green-100 transition" title="Hesap Bilgilerim">
+                        <i data-lucide="user-check" class="w-4 h-4 text-green-600"></i>
+                        <span>${currentUser}</span>
+                    </div>
+                `;
+            } else {
+                authArea.innerHTML = `
+                    <button type="button" onclick="openAuthModal()" class="btn-green text-sm px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-sm">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Kayıt Ol / Giriş Yap</span>
+                    </button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('globalSearch').value.toLowerCase().trim();
+            renderTopics(topics.filter(t => t.title.toLowerCase().includes(query) || t.category.toLowerCase().includes(query)));
+            renderModels(carModels.filter(m => m.name.toLowerCase().includes(query) || m.overview.toLowerCase().includes(query) || m.segment.toLowerCase().includes(query) || (m.marketAnalysis && m.marketAnalysis.toLowerCase().includes(query))));
+            renderKronik(kronikData.filter(k => k.title.toLowerCase().includes(query) || k.model.toLowerCase().includes(query) || k.problem.toLowerCase().includes(query)));
+        }
+
+        // MODAL AÇMA / KAPAMA
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            userProfile.name = document.getElementById('authName').value.trim();
+            userProfile.email = document.getElementById('authEmail').value.trim();
+            userProfile.car = document.getElementById('authCar').value.trim();
+            userProfile.city = document.getElementById('authCity').value.trim();
+            currentUser = userProfile.name;
+
+            updateNavAuthBadge();
+            closeAuthModal();
+        }
+
+        function openNewTopicModal() { document.getElementById('newTopicModal').classList.remove('hidden'); }
+        function closeNewTopicModal() { document.getElementById('newTopicModal').classList.add('hidden'); }
+
+        function handleNewTopicSubmit(e) {
+            e.preventDefault();
+            const category = document.getElementById('newCategory').value;
+            const title = document.getElementById('newTitle').value.trim();
+            const content = document.getElementById('newContent').value.trim();
+            const authorName = currentUser || 'Sürücü (Misafir)';
+            const nextId = Math.max(...topics.map(t => t.id), 0) + 1;
+
+            topics.unshift({
+                id: nextId,
+                category, title, author: authorName, time: 'Şimdi', views: 1, likes: 0,
+                comments: [], content: `<p>${content}</p>`
+            });
+            renderTopics(topics);
+            closeNewTopicModal();
+            e.target.reset();
+            switchTab('forum');
+        }
+
+        function openSuggestCarModal() { document.getElementById('suggestCarModal').classList.remove('hidden'); }
+        function closeSuggestCarModal() { document.getElementById('suggestCarModal').classList.add('hidden'); }
+
+        function handleSuggestCar(e) {
+            e.preventDefault();
+            const name = document.getElementById('sCarName').value.trim();
+            const years = document.getElementById('sCarYears').value.trim();
+            const overview = document.getElementById('sCarOverview').value.trim();
+            const nextId = Math.max(...carModels.map(m => m.id), 0) + 1;
+
+            carModels.unshift({
+                id: nextId,
+                name, years, segment: 'Kullanıcı Önerisi',
+                priceRange: 'Piyasa Kondisyonuna Göre Değişir',
+                overview,
+                marketAnalysis: `${name} modeli için piyasa fiyat aralığı model yılı, kilometre, donanım ve ekspertiz durumuna göre değişkenlik gösterir.`,
+                engine: 'Kullanıcı tarafından eklendi.', drive: 'Detaylar bekleniyor.',
+                pros: ['Kullanıcı önerisi araç'], cons: ['Test verisi bekleniyor'], comments: []
+            });
+            renderModels(carModels);
+            closeSuggestCarModal();
+            e.target.reset();
+            alert('Araç öneriniz başarıyla listeye eklendi!');
+        }
+
+        function openSuggestKronikModal() { document.getElementById('suggestKronikModal').classList.remove('hidden'); }
+        function closeSuggestKronikModal() { document.getElementById('suggestKronikModal').classList.add('hidden'); }
+
+        function handleSuggestKronik(e) {
+            e.preventDefault();
+            const title = document.getElementById('sKronikTitle').value.trim();
+            const model = document.getElementById('sKronikModel').value.trim();
+            const problem = document.getElementById('sKronikProblem').value.trim();
+            const cost = document.getElementById('sKronikCost').value.trim();
+            const nextId = Math.max(...kronikData.map(k => k.id), 0) + 1;
+
+            kronikData.unshift({
+                id: nextId,
+                title, model, problem, cost
+            });
+            renderKronik(kronikData);
+            closeSuggestKronikModal();
+            e.target.reset();
+            alert('Kronik arıza kaydı başarıyla eklendi!');
+        }
+
+        function openNewUstaModal() { document.getElementById('newUstaModal').classList.remove('hidden'); }
+        function closeNewUstaModal() { document.getElementById('newUstaModal').classList.add('hidden'); }
+
+        function handleNewUstaSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('ustaName').value.trim();
+            const city = document.getElementById('ustaCity').value.trim();
+            const brand = document.getElementById('ustaBrand').value.trim();
+            const desc = document.getElementById('ustaDesc').value.trim();
+
+            ustaData.unshift({ name, city, brand, desc });
+            renderUsta();
+            closeNewUstaModal();
+            e.target.reset();
+            alert('Usta deneyiminiz başarıyla rehbere eklendi!');
+        }
+
+        function calculateCost() {
+            const unitPrice = parseFloat(document.getElementById('customUnitPrice').value);
+            const consumption = parseFloat(document.getElementById('fuelConsumption').value);
+            const monthlyKm = parseFloat(document.getElementById('monthlyKm').value);
+            const annualExtra = parseFloat(document.getElementById('annualExtra').value) || 0;
+
+            if (!monthlyKm || monthlyKm <= 0 || !unitPrice) return;
+
+            const monthlyFuelCost = (monthlyKm / 100) * consumption * unitPrice;
+            const monthlyExtraCost = annualExtra / 12;
+            const monthlyTotal = monthlyFuelCost + monthlyExtraCost;
+            const costPerKm = monthlyTotal / monthlyKm;
+
+            document.getElementById('resMonthlyFuel').innerText = `${Math.round(monthlyFuelCost).toLocaleString('tr-TR')} TL`;
+            document.getElementById('resMonthlyTotal').innerText = `${Math.round(monthlyTotal).toLocaleString('tr-TR')} TL`;
+            document.getElementById('resPerKm').innerText = `${costPerKm.toFixed(2)} TL/km`;
+
+            document.getElementById('costResult').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

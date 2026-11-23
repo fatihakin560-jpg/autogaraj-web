@@ -1,0 +1,19 @@
+{
+  "name": "autogaraj-web",
+  "version": "1.0.0",
+  "description": "OtoForum & AutoGaraj - Otomotiv Rehberi & Kronik Arızalar",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static HTML site - no build required'",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "automotive",
+    "forum",
+    "turkish",
+    "cars"
+  ],
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}

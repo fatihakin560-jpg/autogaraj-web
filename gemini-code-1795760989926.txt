@@ -1,0 +1,24 @@
+deneyenesor/
+├── package.json
+├── next.config.mjs
+├── lib/
+│   └── supabase.js
+└── app/
+    ├── layout.js
+    ├── page.js
+    ├── sitemap.js
+    ├── robots.js
+    ├── araclar/
+    │   ├── page.js
+    │   └── [id]/
+    │       └── page.js
+    ├── forum/
+    │   └── page.js
+    ├── hakkimizda/
+    │   └── page.js
+    ├── iletisim/
+    │   └── page.js
+    ├── gizlilik-politikasi/
+    │   └── page.js
+    └── kullanim-kosullari/
+        └── page.js

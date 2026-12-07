@@ -1,0 +1,6 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="160" height="160" rx="28" fill="#16A34A"/>
+  <path d="M58 58C58 44.7452 68.7452 34 82 34C95.2548 34 106 44.7452 106 58C106 68.5 99.2 75.5 90.5 80.5C85.5 83.4 83 86.5 83 92V95H73V90.5C73 82.5 77.5 77.5 84.5 73.5C91 69.8 95 65 95 58C95 50.8203 89.1797 45 82 45C74.8203 45 69 50.8203 69 58H58Z" fill="#FFFFFF"/>
+  <circle cx="78" cy="111" r="8" fill="#DCFCE7"/>
+  <text x="80" y="142" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800" font-family="system-ui, -apple-system, sans-serif">deneyenesor</text>
+</svg>
